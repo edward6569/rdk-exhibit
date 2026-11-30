@@ -113,7 +113,7 @@ powershell -ExecutionPolicy Bypass -File packaging\build.ps1
 
 Linux / WSL：`sh packaging/build.sh`；在 aarch64 设备上原生打包：`sh packaging/build.sh --native`。
 
-产物在 `dist/`：`rdk-exhibit`（约 61 MB）、`file-check.txt`（必须含 `ARM aarch64`）、`build-info.txt`。打包脚本会检查产物中是否包含全部页面、AI 模块、HTTPS 支持与 Qt 插件，缺失即失败。默认使用国内镜像源（DaoCloud / 清华），可通过参数改为直连。`config/ai.json` 即使存在也不会被打包。
+产物在 `dist/`：`rdk-exhibit`（约 63 MB）、`file-check.txt`（必须含 `ARM aarch64`）、`build-info.txt`。打包脚本会检查产物中是否包含全部页面、AI 模块、HTTPS 支持与 Qt 插件，缺失即失败。默认使用国内镜像源（DaoCloud / 清华），可通过参数改为直连。`config/ai.json` 即使存在也不会被打包。
 
 ## 部署到 RDK X5
 
@@ -152,5 +152,6 @@ AI 对讲默认使用阿里云智能语音交互（ASR + TTS）与 OpenAI 兼容
 ## 现状与待办
 
 - 已在 RDK X5（HDMI 1920×1080 显示器）上实测：开机约 27 秒进入首页，各页面、AI 对讲真实链路、开机自启、管理员入口均正常。
-- 1024×600 触摸屏与 USB 音箱尚未到货：真实触摸手感、USB 麦克风录音与音箱播放待到货后用 `--hwcheck` 验证（代码已按通用 USB 音频 / HID 触摸适配）。
-- 展览正式文字、图片、语音解说与合规地图待展馆提供。
+- 已接入 1024×600 HDMI 触摸屏（ILI 多点触摸控制器，USB HID）：免驱识别，按原生分辨率 1:1 显示，点按与页面切换正常。触摸 USB 线须接屏幕上的数据（Touch）口；换屏后重启程序或板子即可按新分辨率适配。
+- 展览文字为初稿（待审核）；时间线、展品、人物共 34 段语音解说已用 `tools/gen_narration.py` 离线合成，存放在板子的 `/opt/rdk-exhibit/assets/audio/`（不入库），详见 [docs/展览文字说明.md](docs/展览文字说明.md)。
+- 待办：USB 音箱的麦克风录音与播放待用 `--hwcheck` 完整验证；触摸四角精度待现场测试；4 件馆藏展品图片、百度百科临时图替换、专业配音与合规地图待展馆提供。
