@@ -14,7 +14,7 @@
 
 所有展览文字来自 `data/*.json`，图片音频来自 `assets/`，均可在板子上通过外部目录替换，无需重新打包。
 
-> 当前展览文字和图片为**占位内容**（标注“【占位】”），正式内容需由展馆提供并审核。历史回顾页的地图为中性示意面板，需替换为经审核的合规底图。
+> 当前展览文字为**占位内容**（标注“【占位】”），正式内容需由展馆提供并审核。图片部分来自 Wikimedia Commons（有授权），部分为百度百科的临时占位图（未授权，正式展出前须替换），4 件展品暂缺，详见 [docs/图片来源.md](docs/图片来源.md)。历史回顾页的地图为中性示意面板，需替换为经审核的合规底图。
 
 ## 截图
 
@@ -61,7 +61,7 @@ modules/             设备层与业务逻辑
   touch.py           触摸设备识别、惯性滑动、触摸坐标测试
   paths.py           资源定位：外部目录优先，其次可执行文件内置
 data/                展览文字 JSON（timeline / exhibits / people / history / home）
-assets/              图片、音频、字体（目前为空/占位）
+assets/              图片（来源见 docs/图片来源.md）、音频、字体
 config/              配置模板：ai.example.json、app.example.json、sensitive_words.txt
 packaging/           Dockerfile、一键打包脚本、systemd 服务与安装脚本
 tools/               开发用测试脚本（不打包）
