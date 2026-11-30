@@ -18,11 +18,11 @@
 
 ## 截图
 
-以下均为在 RDK X5 开发板上运行时的截图。首页为开机自启后 HDMI 屏（1920×1080，按 1024×600 设计自动放大 1.8 倍）的实际画面，其余为板上界面测试在 1024×600 下的截图。
+以下均为在 RDK X5 开发板上用界面测试在 1024×600 下生成的截图，配色为默认的“中国红”主题（正红底、深红卡片、金色强调）。
 
 <p align="center">
   <img src="docs/images/home-hdmi.png" width="820" alt="首页：开机直接进入，四个展览入口 + AI 对讲">
-  <br><sub>首页（开机自启后的 HDMI 实际画面）</sub>
+  <br><sub>首页：开机直接进入</sub>
 </p>
 
 <table>
@@ -146,6 +146,8 @@ sudo sh uninstall-kiosk.sh                 # 恢复为普通桌面
 | `config/sensitive_words.txt` | AI 回复内容检查词表 |
 | `data/*.json` | 展览文字，放同名文件即可覆盖 |
 | `assets/...` | 图片 / 音频 / 字体，按 JSON 中的相对路径放置（图片请用 JPG/PNG） |
+
+界面配色在 `ui/theme.py` 中定义，默认“中国红”（`red_bright`），另有 `red`（深红金）与 `blue`（深蓝金）两套，可用环境变量 `EXHIBIT_THEME` 切换（开发调试或打包前修改默认值）。
 
 AI 对讲默认使用阿里云智能语音交互（ASR + TTS）与 OpenAI 兼容接口的大模型（DeepSeek、通义千问等），也支持百度语音；改配置即可切换供应商。
 

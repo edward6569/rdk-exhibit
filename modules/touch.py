@@ -86,6 +86,8 @@ class TouchTestCanvas(QWidget):
     """触摸坐标测试：依次点击四角和中心的靶子，命中变绿；同时显示每个触点的实时坐标。"""
 
     TARGET_R = 28
+    BG = "#10223d"      # 背景与说明文字颜色，界面层可按主题覆盖
+    FG = "#9fb3d1"
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -138,7 +140,7 @@ class TouchTestCanvas(QWidget):
     def paintEvent(self, _):  # noqa: N802
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        p.fillRect(self.rect(), QColor("#10223d"))
+        p.fillRect(self.rect(), QColor(self.BG))
         for i, t in enumerate(self._targets()):
             color = QColor("#3ecf6e") if i in self._hit else QColor("#e0b04a")
             p.setPen(QPen(color, 3))
@@ -151,7 +153,7 @@ class TouchTestCanvas(QWidget):
             p.setBrush(QColor(255, 255, 255, 60))
             p.drawEllipse(pos, 22, 22)
             p.drawText(QRectF(pos.x() + 26, pos.y() - 12, 160, 24), f"#{pid} ({pos.x():.0f}, {pos.y():.0f})")
-        p.setPen(QColor("#9fb3d1"))
+        p.setPen(QColor(self.FG))
         p.drawText(self.rect().adjusted(0, 0, 0, -220), Qt.AlignmentFlag.AlignCenter,
                    f"触摸测试 {len(self._hit)}/5 已命中\n画布 {self.width()}×{self.height()}")
         p.end()

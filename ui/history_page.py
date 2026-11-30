@@ -19,7 +19,7 @@ from modules.touch import enable_kinetic_scroll
 from . import theme
 from .widgets import Page, header, label
 
-US_ACCENT = "#8fa6c2"   # 中性灰蓝：美国对日使用原子弹的历史背景
+US_ACCENT = theme.US_ACCENT   # 中性色：美国对日使用原子弹的历史背景
 CN_ACCENT = theme.ACCENT  # 金色：中国两弹一星
 KIND_LABELS = {"us": "历史背景（1945）", "cn": "中国 · 自主研发与和平宗旨"}
 
@@ -246,11 +246,11 @@ class MapView(QWidget):
     def _paint_schematic(self, p: QPainter, r: QRectF, cr: QRectF):
         """中性示意面板：只有网格纹理与说明文字，不画任何海岸线/国界。"""
         g = QLinearGradient(r.topLeft(), r.bottomRight())
-        g.setColorAt(0, QColor("#16304f"))
-        g.setColorAt(1, QColor("#0e2140"))
+        g.setColorAt(0, QColor(theme.MAP_TOP))
+        g.setColorAt(1, QColor(theme.MAP_BOTTOM))
         p.fillRect(r, g)
         step = max(28.0, min(cr.width(), cr.height()) / 10)
-        p.setPen(QPen(QColor(120, 150, 190, 34), 1))
+        p.setPen(QPen(QColor(*theme.rgba(theme.GRID, 34)), 1))
         x = cr.left()
         while x <= cr.right() + 0.5:
             p.drawLine(QPointF(x, cr.top()), QPointF(x, cr.bottom()))
@@ -259,7 +259,7 @@ class MapView(QWidget):
         while y <= cr.bottom() + 0.5:
             p.drawLine(QPointF(cr.left(), y), QPointF(cr.right(), y))
             y += step
-        p.setPen(QPen(QColor(120, 150, 190, 70), 1, Qt.PenStyle.DashLine))
+        p.setPen(QPen(QColor(*theme.rgba(theme.GRID, 70)), 1, Qt.PenStyle.DashLine))
         p.drawRect(cr)
         # 说明文字（顶部，醒目）
         text = (self._note + "\n" if self._note else "") + "【示意图 · 底图待替换】"
@@ -271,7 +271,7 @@ class MapView(QWidget):
         tr = fm.boundingRect(0, 0, int(box_w - 24), 400, int(Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap), text)
         box = QRectF(cr.left() + 12, cr.top() + 12, box_w, tr.height() + 16)
         p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(QColor(11, 26, 48, 200))
+        p.setBrush(QColor(*theme.rgba(theme.BG, 200)))
         p.drawRoundedRect(box, 10, 10)
         p.setPen(QColor(theme.SUBTEXT))
         p.drawText(box.adjusted(12, 8, -12, -8), Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap, text)
@@ -343,7 +343,7 @@ class MapView(QWidget):
             p.setPen(QPen(QColor(255, 255, 255, 230), 2.5))
             p.setBrush(QColor(theme.ACCENT))
             p.drawEllipse(c, rad, rad)
-            p.setPen(QPen(QColor(224, 176, 74, 110), 2))
+            p.setPen(QPen(QColor(*theme.rgba(theme.ACCENT, 110)), 2))
             p.setBrush(Qt.BrushStyle.NoBrush)
             p.drawEllipse(c, rad + 6 * s, rad + 6 * s)
             if not (m["name"] or m["date"]):
@@ -374,7 +374,7 @@ class MapView(QWidget):
                 box = fit(cands[0])
             placed.append(box)
             p.setPen(QPen(QColor(theme.CARD_BORDER), 1))
-            p.setBrush(QColor(11, 26, 48, 215))
+            p.setBrush(QColor(*theme.rgba(theme.BG, 215)))
             p.drawRoundedRect(box, 8, 8)
             y = box.top() + 5
             if m["name"]:
@@ -409,7 +409,7 @@ class MapView(QWidget):
         p.save()
         p.setOpacity(alpha)
         p.setPen(QPen(QColor(theme.ACCENT), 2))
-        p.setBrush(QColor(11, 26, 48, 225))
+        p.setBrush(QColor(*theme.rgba(theme.BG, 225)))
         p.drawRoundedRect(box, h / 2 if h < 80 else 16, h / 2 if h < 80 else 16)
         p.setFont(f)
         p.setPen(QColor(theme.ACCENT))

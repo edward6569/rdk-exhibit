@@ -270,8 +270,8 @@ class ImageBox(QWidget):
             p.drawPixmap(int((r.width() - img.width()) / 2), int((r.height() - img.height()) / 2), img)
         else:
             g = QLinearGradient(r.topLeft(), r.bottomRight())
-            g.setColorAt(0, QColor("#24467a"))
-            g.setColorAt(1, QColor("#142b4d"))
+            g.setColorAt(0, QColor(theme.IMG_TOP))
+            g.setColorAt(1, QColor(theme.IMG_BOTTOM))
             p.fillRect(r, g)
             p.setPen(QPen(QColor(theme.CARD_BORDER), 1, Qt.PenStyle.DashLine))
             p.drawRoundedRect(r.adjusted(6, 6, -6, -6), 10, 10)

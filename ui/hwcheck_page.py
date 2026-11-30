@@ -15,17 +15,19 @@ from modules.hwreport import full_report
 from modules.paths import runtime_dir
 from modules.touch import TouchTestCanvas, enable_kinetic_scroll
 
+from . import theme
+
 log = logging.getLogger(__name__)
 
-STYLE = """
-QWidget#hwcheck { background: #0b1a30; color: #e8eef7; }
-QLabel { color: #e8eef7; }
-QPlainTextEdit { background: #13294a; color: #cfe0f5; border: none; font-size: 11pt; }
-QPushButton { background: #1f4f8a; color: white; border: none; border-radius: 10px; font-size: 14pt; padding: 6px; }
-QPushButton:pressed { background: #e0b04a; color: #10223d; }
-QPushButton:disabled { background: #2a3a52; color: #7d8ba0; }
-QProgressBar { background: #13294a; border: none; border-radius: 6px; height: 14px; }
-QProgressBar::chunk { background: #3ecf6e; border-radius: 6px; }
+STYLE = f"""
+QWidget#hwcheck {{ background: {theme.BG}; color: {theme.TEXT}; }}
+QLabel {{ color: {theme.TEXT}; }}
+QPlainTextEdit {{ background: {theme.PANEL}; color: {theme.SUBTEXT}; border: none; font-size: 11pt; }}
+QPushButton {{ background: {theme.CARD}; color: white; border: none; border-radius: 10px; font-size: 14pt; padding: 6px; }}
+QPushButton:pressed {{ background: {theme.ACCENT}; color: {theme.BG}; }}
+QPushButton:disabled {{ background: {theme.PANEL}; color: {theme.MUTED}; }}
+QProgressBar {{ background: {theme.PANEL}; border: none; border-radius: 6px; height: 14px; }}
+QProgressBar::chunk {{ background: {theme.OK}; border-radius: 6px; }}
 """
 
 
@@ -80,6 +82,7 @@ class HwCheckPage(QWidget):
         left.addWidget(self.status)
 
         self.canvas = TouchTestCanvas()
+        self.canvas.BG, self.canvas.FG = theme.PANEL, theme.SUBTEXT
         self.btn_reset_touch = _btn("重置触摸测试")
         right = QVBoxLayout()
         right.addWidget(self.canvas, 1)

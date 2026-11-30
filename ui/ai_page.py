@@ -66,7 +66,7 @@ class HoldButton(QAbstractButton):
         if self.listening:
             rr = 74 + 22 * min(1.0, self.level)
             p.setPen(Qt.PenStyle.NoPen)
-            p.setBrush(QColor(224, 176, 74, 70))
+            p.setBrush(QColor(*theme.rgba(theme.ACCENT, 70)))
             p.drawEllipse(c, rr, rr)
         base = QColor(theme.ACCENT) if (self.listening or self.isDown()) else QColor(theme.CARD if en else theme.PANEL)
         p.setBrush(base)
