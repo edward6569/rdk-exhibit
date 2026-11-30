@@ -14,7 +14,7 @@
 
 所有展览文字来自 `data/*.json`，图片音频来自 `assets/`，均可在板子上通过外部目录替换，无需重新打包。
 
-> 当前展览文字为**占位内容**（标注“【占位】”），正式内容需由展馆提供并审核。图片部分来自 Wikimedia Commons（有授权），部分为百度百科的临时占位图（未授权，正式展出前须替换），4 件展品暂缺，详见 [docs/图片来源.md](docs/图片来源.md)。历史回顾页的地图为中性示意面板，需替换为经审核的合规底图。
+> 当前展览文字为**初稿**：依据百度百科等公开资料用自己的话改写，正式展出前需由展馆审核，详见 [docs/展览文字说明.md](docs/展览文字说明.md)。图片部分来自 Wikimedia Commons（有授权），部分为百度百科的临时占位图（未授权，正式展出前须替换），4 件展品暂缺，详见 [docs/图片来源.md](docs/图片来源.md)。历史回顾页的地图为中性示意面板，需替换为经审核的合规底图。
 
 ## 截图
 
@@ -99,6 +99,8 @@ python3 -m venv ~/exhibit-venv
 QT_QPA_PLATFORM=offscreen python tools/ui_smoke.py /tmp/shots   # 逐页截图 + 布局/动画/生命周期检查
 python tools/ai_smoke.py --online                                # AI 模拟流程 + 真实接口错误处理
 EXHIBIT_HOME=/opt/rdk-exhibit python tools/ai_live_test.py       # 用真实密钥跑完整链路
+# 离线生成语音解说，用法见 docs/展览文字说明.md
+sudo cat /opt/rdk-exhibit/config/ai.json | python tools/gen_narration.py --config - --data /opt/rdk-exhibit/data --out /tmp/narr
 ```
 
 ## 打包（x86_64 PC → aarch64 单文件）

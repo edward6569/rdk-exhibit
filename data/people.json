@@ -3,257 +3,165 @@
   "subtitle": "1999 年，23 位科技专家被授予“两弹一星”功勋奖章（其中 7 位为追授）",
   "people": [
     {
-      "id": "p01",
-      "name": "于敏",
-      "posthumous": false,
-      "years": "",
-      "field": "【占位】",
-      "summary": "【占位】一句话简介",
-      "text": "【占位】生平介绍由展馆提供并审核。",
-      "image": "images/people/p01.jpg",
-      "audio": ""
+      "id": "p01", "name": "于敏", "posthumous": false,
+      "years": "1926—2019", "field": "核物理",
+      "summary": "被誉为“中国氢弹之父”，隐姓埋名 28 年。",
+      "text": "于敏出生在天津宁河，毕业于北京大学，长期从事原子核理论研究。1961 年起他投入氢弹理论研究，带领团队找到了从原理、材料到构型的完整氢弹设计方案。1967 年 6 月 17 日，中国第一颗氢弹爆炸成功。为了国家的需要，他隐姓埋名几十年，后来获得国家最高科学技术奖和“共和国勋章”。",
+      "image": "images/people/p01.jpg", "audio": "audio/people/p01.wav"
     },
     {
-      "id": "p02",
-      "name": "王大珩",
-      "posthumous": false,
-      "years": "",
-      "field": "【占位】",
-      "summary": "【占位】一句话简介",
-      "text": "【占位】生平介绍由展馆提供并审核。",
-      "image": "images/people/p02.jpg",
-      "audio": ""
+      "id": "p02", "name": "王大珩", "posthumous": false,
+      "years": "1915—2011", "field": "光学",
+      "summary": "中国现代光学事业的奠基人之一。",
+      "text": "王大珩毕业于清华大学物理系，后赴英国学习光学玻璃。1948 年回国后，他创建了长春光学精密机械研究所，研制出中国第一炉光学玻璃和许多精密光学仪器，为导弹、卫星的跟踪测量提供了“眼睛”。1986 年，他和王淦昌、杨嘉墀、陈芳允一起建议发展高技术，促成了“863”计划。",
+      "image": "images/people/p02.jpg", "audio": "audio/people/p02.wav"
     },
     {
-      "id": "p03",
-      "name": "王希季",
-      "posthumous": false,
-      "years": "",
-      "field": "【占位】",
-      "summary": "【占位】一句话简介",
-      "text": "【占位】生平介绍由展馆提供并审核。",
-      "image": "images/people/p03.jpg",
-      "audio": ""
+      "id": "p03", "name": "王希季", "posthumous": false,
+      "years": "1921—2026", "field": "火箭与卫星",
+      "summary": "中国卫星与返回技术专家。",
+      "text": "王希季出生在云南昆明，毕业于西南联合大学，后在美国获得硕士学位并回国。他是中国第一枚液体探空火箭的技术负责人，提出了发射第一颗卫星的“长征一号”运载火箭技术方案，后来又担任返回式卫星的总设计师，让卫星能够“上得去、回得来”。",
+      "image": "images/people/p03.jpg", "audio": "audio/people/p03.wav"
     },
     {
-      "id": "p04",
-      "name": "朱光亚",
-      "posthumous": false,
-      "years": "",
-      "field": "【占位】",
-      "summary": "【占位】一句话简介",
-      "text": "【占位】生平介绍由展馆提供并审核。",
-      "image": "images/people/p04.jpg",
-      "audio": ""
+      "id": "p04", "name": "朱光亚", "posthumous": false,
+      "years": "1924—2011", "field": "核物理",
+      "summary": "中国核科学事业的主要开拓者之一。",
+      "text": "朱光亚毕业于西南联合大学，1950 年在美国获得博士学位后毅然回国。20 世纪 50 年代末起，他负责组织领导原子弹、氢弹的研究、设计、制造与试验，是核武器研制的科学技术领导者。他后来担任中国工程院首任院长，被誉为“中国科技众帅之帅”。",
+      "image": "images/people/p04.jpg", "audio": "audio/people/p04.wav"
     },
     {
-      "id": "p05",
-      "name": "孙家栋",
-      "posthumous": false,
-      "years": "",
-      "field": "【占位】",
-      "summary": "【占位】一句话简介",
-      "text": "【占位】生平介绍由展馆提供并审核。",
-      "image": "images/people/p05.jpg",
-      "audio": ""
+      "id": "p05", "name": "孙家栋", "posthumous": false,
+      "years": "1929—", "field": "火箭与卫星",
+      "summary": "中国人造卫星技术的开创者之一。",
+      "text": "孙家栋出生在辽宁，1958 年从苏联茹科夫斯基空军工程学院毕业回国，先参加导弹研制，1967 年转入人造卫星研制。他是东方红一号卫星的技术总负责人，后来又担任多颗卫星、北斗导航和探月工程的总设计师或顾问，获得了“共和国勋章”。",
+      "image": "images/people/p05.jpg", "audio": "audio/people/p05.wav"
     },
     {
-      "id": "p06",
-      "name": "任新民",
-      "posthumous": false,
-      "years": "",
-      "field": "【占位】",
-      "summary": "【占位】一句话简介",
-      "text": "【占位】生平介绍由展馆提供并审核。",
-      "image": "images/people/p06.jpg",
-      "audio": ""
+      "id": "p06", "name": "任新民", "posthumous": false,
+      "years": "1915—2017", "field": "火箭发动机",
+      "summary": "中国导弹与航天技术的重要开拓者之一。",
+      "text": "任新民出生在安徽宁国，在美国密歇根大学获得博士学位，1949 年回国。他是液体火箭发动机专家，参与了中国第一颗人造卫星东方红一号的研制，后来担任通信卫星、风云一号气象卫星等多项大型航天工程的总设计师，被称为“中国航天四老”之一。",
+      "image": "images/people/p06.jpg", "audio": "audio/people/p06.wav"
     },
     {
-      "id": "p07",
-      "name": "吴自良",
-      "posthumous": false,
-      "years": "",
-      "field": "【占位】",
-      "summary": "【占位】一句话简介",
-      "text": "【占位】生平介绍由展馆提供并审核。",
-      "image": "images/people/p07.jpg",
-      "audio": ""
+      "id": "p07", "name": "吴自良", "posthumous": false,
+      "years": "1917—2008", "field": "材料科学",
+      "summary": "攻克铀浓缩关键材料的材料科学家。",
+      "text": "吴自良是浙江浦江人，在美国卡内基理工大学获得博士学位后回国。原子弹需要高浓度的铀，而分离铀同位素离不开一种特殊的“分离膜”。他领导团队自主研制成功这种“甲种分离膜”，打破了技术封锁，为中国第一颗原子弹按时爆炸立下了功劳。",
+      "image": "images/people/p07.jpg", "audio": "audio/people/p07.wav"
     },
     {
-      "id": "p08",
-      "name": "陈芳允",
-      "posthumous": false,
-      "years": "",
-      "field": "【占位】",
-      "summary": "【占位】一句话简介",
-      "text": "【占位】生平介绍由展馆提供并审核。",
-      "image": "images/people/p08.jpg",
-      "audio": ""
+      "id": "p08", "name": "陈芳允", "posthumous": false,
+      "years": "1916—2000", "field": "无线电电子学",
+      "summary": "中国卫星测量与控制技术的奠基人之一。",
+      "text": "陈芳允是浙江黄岩人，毕业于西南联合大学，长期研究无线电电子学。卫星上天以后，要靠地面测控系统来跟踪、测量和控制它，他为中国建立卫星测控系统作出了开创性贡献。1986 年，他和另外三位科学家联名建议发展高技术，促成了“863”计划。",
+      "image": "images/people/p08.jpg", "audio": "audio/people/p08.wav"
     },
     {
-      "id": "p09",
-      "name": "陈能宽",
-      "posthumous": false,
-      "years": "",
-      "field": "【占位】",
-      "summary": "【占位】一句话简介",
-      "text": "【占位】生平介绍由展馆提供并审核。",
-      "image": "images/people/p09.jpg",
-      "audio": ""
+      "id": "p09", "name": "陈能宽", "posthumous": false,
+      "years": "1923—2016", "field": "金属物理",
+      "summary": "领导原子弹爆轰物理研究的科学家。",
+      "text": "陈能宽出生在湖南慈利，在美国耶鲁大学获得博士学位，1955 年回国。原子弹需要用炸药精确地把核材料“压”到一起，这就是爆轰物理。他转行投入这项全新的研究，带领团队在戈壁和草原上做了大量爆轰试验，为原子弹和氢弹的研制作出了重要贡献。",
+      "image": "images/people/p09.jpg", "audio": "audio/people/p09.wav"
     },
     {
-      "id": "p10",
-      "name": "杨嘉墀",
-      "posthumous": false,
-      "years": "",
-      "field": "【占位】",
-      "summary": "【占位】一句话简介",
-      "text": "【占位】生平介绍由展馆提供并审核。",
-      "image": "images/people/p10.jpg",
-      "audio": ""
+      "id": "p10", "name": "杨嘉墀", "posthumous": false,
+      "years": "1919—2006", "field": "自动控制",
+      "summary": "中国航天自动控制技术的开拓者。",
+      "text": "杨嘉墀是江苏吴江人，在美国哈佛大学获得博士学位后回国。他长期研究自动控制和航天技术，参与领导了东方红一号和返回式卫星的自动控制系统研制，让卫星在太空中能保持正确的姿态。他也是“863”计划的四位倡导者之一。",
+      "image": "images/people/p10.jpg", "audio": "audio/people/p10.wav"
     },
     {
-      "id": "p11",
-      "name": "周光召",
-      "posthumous": false,
-      "years": "",
-      "field": "【占位】",
-      "summary": "【占位】一句话简介",
-      "text": "【占位】生平介绍由展馆提供并审核。",
-      "image": "images/people/p11.jpg",
-      "audio": ""
+      "id": "p11", "name": "周光召", "posthumous": false,
+      "years": "1929—2024", "field": "理论物理",
+      "summary": "参与核武器理论研究的理论物理学家。",
+      "text": "周光召出生在湖南宁乡，毕业于北京大学，曾在苏联杜布纳联合原子核研究所工作。1961 年回国后，他调入核武器研究所理论部，参与原子弹、氢弹的理论设计，用严谨的计算解决了许多关键问题。后来他担任中国科学院院长、中国科协主席。",
+      "image": "images/people/p11.jpg", "audio": "audio/people/p11.wav"
     },
     {
-      "id": "p12",
-      "name": "钱学森",
-      "posthumous": false,
-      "years": "",
-      "field": "【占位】",
-      "summary": "【占位】一句话简介",
-      "text": "【占位】生平介绍由展馆提供并审核。",
-      "image": "images/people/p12.jpg",
-      "audio": ""
+      "id": "p12", "name": "钱学森", "posthumous": false,
+      "years": "1911—2009", "field": "航天与力学",
+      "summary": "中国航天事业的奠基人。",
+      "text": "钱学森出生在上海，在美国加州理工学院获得博士学位，曾是世界知名的空气动力学家。1955 年，他冲破重重阻力回到祖国，提出了发展中国火箭导弹技术的方案，并长期担任技术领导，为“两弹一星”立下卓越功勋。他还开创了工程控制论等学科。",
+      "image": "images/people/p12.jpg", "audio": "audio/people/p12.wav"
     },
     {
-      "id": "p13",
-      "name": "屠守锷",
-      "posthumous": false,
-      "years": "",
-      "field": "【占位】",
-      "summary": "【占位】一句话简介",
-      "text": "【占位】生平介绍由展馆提供并审核。",
-      "image": "images/people/p13.jpg",
-      "audio": ""
+      "id": "p13", "name": "屠守锷", "posthumous": false,
+      "years": "1917—2012", "field": "导弹与火箭",
+      "summary": "中国导弹和火箭技术的开拓者之一。",
+      "text": "屠守锷是浙江湖州人，毕业于清华大学航空系，又在美国麻省理工学院获得硕士学位。他回国后从教，1957 年投身导弹事业，担任洲际导弹和长征二号运载火箭的总设计师，为中国导弹与运载火箭的发展作出了重要贡献。",
+      "image": "images/people/p13.jpg", "audio": "audio/people/p13.wav"
     },
     {
-      "id": "p14",
-      "name": "黄纬禄",
-      "posthumous": false,
-      "years": "",
-      "field": "【占位】",
-      "summary": "【占位】一句话简介",
-      "text": "【占位】生平介绍由展馆提供并审核。",
-      "image": "images/people/p14.jpg",
-      "audio": ""
+      "id": "p14", "name": "黄纬禄", "posthumous": false,
+      "years": "1916—2011", "field": "导弹控制",
+      "summary": "中国固体战略导弹的开拓者，被称为“巨浪之父”。",
+      "text": "黄纬禄是安徽芜湖人，毕业于中央大学，后在英国伦敦大学获得硕士学位。他长期从事导弹控制技术研究，主持研制了中国第一枚固体潜地导弹“巨浪一号”，又把它改为陆上发射，研制成功陆基机动固体导弹，开创了中国固体战略导弹的先河。",
+      "image": "images/people/p14.jpg", "audio": "audio/people/p14.wav"
     },
     {
-      "id": "p15",
-      "name": "程开甲",
-      "posthumous": false,
-      "years": "",
-      "field": "【占位】",
-      "summary": "【占位】一句话简介",
-      "text": "【占位】生平介绍由展馆提供并审核。",
-      "image": "images/people/p15.jpg",
-      "audio": ""
+      "id": "p15", "name": "程开甲", "posthumous": false,
+      "years": "1918—2018", "field": "核试验",
+      "summary": "中国核试验科学技术体系的创建者之一。",
+      "text": "程开甲出生在江苏吴江，在英国爱丁堡大学获得博士学位。1960 年起他投身核武器事业，主持设计了中国第一颗原子弹的试验方案，在罗布泊戈壁滩上一干就是二十多年，组织了几十次核试验。他获得了国家最高科学技术奖和“八一勋章”。",
+      "image": "images/people/p15.jpg", "audio": "audio/people/p15.wav"
     },
     {
-      "id": "p16",
-      "name": "彭桓武",
-      "posthumous": false,
-      "years": "",
-      "field": "【占位】",
-      "summary": "【占位】一句话简介",
-      "text": "【占位】生平介绍由展馆提供并审核。",
-      "image": "images/people/p16.jpg",
-      "audio": ""
+      "id": "p16", "name": "彭桓武", "posthumous": false,
+      "years": "1915—2007", "field": "理论物理",
+      "summary": "中国原子弹、氢弹理论设计的重要奠基人。",
+      "text": "彭桓武出生在吉林长春，毕业于清华大学，在英国爱丁堡大学获得博士学位，1947 年回国。他是中国最早研究原子核和反应堆理论的科学家之一，领导了第一代原子弹和氢弹的理论研究与设计。他说过：“回国不需要理由，不回国才需要理由。”",
+      "image": "images/people/p16.jpg", "audio": "audio/people/p16.wav"
     },
     {
-      "id": "p17",
-      "name": "王淦昌",
-      "posthumous": true,
-      "years": "",
-      "field": "【占位】",
-      "summary": "【占位】一句话简介",
-      "text": "【占位】生平介绍由展馆提供并审核。",
-      "image": "images/people/p17.jpg",
-      "audio": ""
+      "id": "p17", "name": "王淦昌", "posthumous": true,
+      "years": "1907—1998", "field": "核物理",
+      "summary": "隐姓埋名 17 年的核物理学家。",
+      "text": "王淦昌是江苏常熟人，毕业于清华大学，在德国柏林大学获得博士学位。他在国外发现了反西格玛负超子，已经是著名物理学家。1961 年，他接受研制核武器的任务，说“我愿以身许国”，从此化名“王京”隐姓埋名 17 年，主持了大量爆轰试验和核试验研究。",
+      "image": "images/people/p17.jpg", "audio": "audio/people/p17.wav"
     },
     {
-      "id": "p18",
-      "name": "邓稼先",
-      "posthumous": true,
-      "years": "",
-      "field": "【占位】",
-      "summary": "【占位】一句话简介",
-      "text": "【占位】生平介绍由展馆提供并审核。",
-      "image": "images/people/p18.jpg",
-      "audio": ""
+      "id": "p18", "name": "邓稼先", "posthumous": true,
+      "years": "1924—1986", "field": "核物理",
+      "summary": "“两弹元勋”，中国核武器研制的奠基者之一。",
+      "text": "邓稼先出生在安徽怀宁，在美国普渡大学获得博士学位后立即回国。1958 年起他负责核武器理论设计，带着年轻人用手摇计算机、算盘一遍遍计算，1962 年完成了第一颗原子弹的理论方案。此后他又和于敏等人一起攻克氢弹。他在研究工作中受到辐射伤害，1986 年因病去世。",
+      "image": "images/people/p18.jpg", "audio": "audio/people/p18.wav"
     },
     {
-      "id": "p19",
-      "name": "赵九章",
-      "posthumous": true,
-      "years": "",
-      "field": "【占位】",
-      "summary": "【占位】一句话简介",
-      "text": "【占位】生平介绍由展馆提供并审核。",
-      "image": "images/people/p19.jpg",
-      "audio": ""
+      "id": "p19", "name": "赵九章", "posthumous": true,
+      "years": "1907—1968", "field": "地球与空间物理",
+      "summary": "中国人造卫星事业的倡导者之一。",
+      "text": "赵九章出生在河南开封，毕业于清华大学，在德国柏林大学获得博士学位，是气象学、地球物理学和空间物理学家。他很早就倡导中国研制人造卫星，担任中国科学院卫星设计院院长，为第一颗人造卫星的研制做了大量开创性工作。",
+      "image": "images/people/p19.jpg", "audio": "audio/people/p19.wav"
     },
     {
-      "id": "p20",
-      "name": "姚桐斌",
-      "posthumous": true,
-      "years": "",
-      "field": "【占位】",
-      "summary": "【占位】一句话简介",
-      "text": "【占位】生平介绍由展馆提供并审核。",
-      "image": "images/people/p20.jpg",
-      "audio": ""
+      "id": "p20", "name": "姚桐斌", "posthumous": true,
+      "years": "1922—1968", "field": "航天材料",
+      "summary": "中国导弹与航天材料研究的开拓者。",
+      "text": "姚桐斌是江苏无锡人，在英国伯明翰大学获得博士学位，又在德国从事冶金研究，1957 年回到祖国。他创建了中国第一个导弹与航天材料研究所，解决了导弹和火箭所需的许多关键材料与工艺难题。1968 年，他不幸遇害，年仅 46 岁。",
+      "image": "images/people/p20.jpg", "audio": "audio/people/p20.wav"
     },
     {
-      "id": "p21",
-      "name": "钱骥",
-      "posthumous": true,
-      "years": "",
-      "field": "【占位】",
-      "summary": "【占位】一句话简介",
-      "text": "【占位】生平介绍由展馆提供并审核。",
-      "image": "images/people/p21.jpg",
-      "audio": ""
+      "id": "p21", "name": "钱骥", "posthumous": true,
+      "years": "1917—1983", "field": "空间技术",
+      "summary": "东方红一号卫星方案的总体负责人。",
+      "text": "钱骥出生在江苏金坛，是空间技术和空间物理专家。他提出了中国第一颗人造卫星的方案设想，担任东方红一号卫星方案的总体负责人，领导卫星总体、结构、天线、遥测、电源等关键技术研究，后来又为返回式卫星的研制做了大量工作。",
+      "image": "images/people/p21.jpg", "audio": "audio/people/p21.wav"
     },
     {
-      "id": "p22",
-      "name": "钱三强",
-      "posthumous": true,
-      "years": "",
-      "field": "【占位】",
-      "summary": "【占位】一句话简介",
-      "text": "【占位】生平介绍由展馆提供并审核。",
-      "image": "images/people/p22.jpg",
-      "audio": ""
+      "id": "p22", "name": "钱三强", "posthumous": true,
+      "years": "1913—1992", "field": "核物理",
+      "summary": "中国原子能科学事业的创始人。",
+      "text": "钱三强出生在浙江绍兴，毕业于清华大学，后在法国巴黎居里实验室获得博士学位，在核裂变研究方面取得了国际瞩目的成果。1948 年他回到祖国，组建了中国第一个原子核科学研究机构，为原子弹研制推荐和培养了大批科学家，是中国原子能事业的组织者和领路人。",
+      "image": "images/people/p22.jpg", "audio": "audio/people/p22.wav"
     },
     {
-      "id": "p23",
-      "name": "郭永怀",
-      "posthumous": true,
-      "years": "",
-      "field": "【占位】",
-      "summary": "【占位】一句话简介",
-      "text": "【占位】生平介绍由展馆提供并审核。",
-      "image": "images/people/p23.jpg",
-      "audio": ""
+      "id": "p23", "name": "郭永怀", "posthumous": true,
+      "years": "1909—1968", "field": "力学",
+      "summary": "中国近代力学事业的奠基人之一，牺牲时护住了绝密资料。",
+      "text": "郭永怀出生在山东荣成，在美国加州理工学院获得博士学位，是世界知名的力学家，1956 年回国。他参与领导原子弹、氢弹的力学研究和结构设计。1968 年 12 月，他乘飞机返回北京时飞机失事，牺牲前他和警卫员紧紧抱在一起，用身体护住了装有绝密资料的公文包。",
+      "image": "images/people/p23.jpg", "audio": "audio/people/p23.wav"
     }
   ]
 }
