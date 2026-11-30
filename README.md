@@ -1,0 +1,154 @@
+# RDK X5“两弹一星”触摸展览应用
+
+运行在地平线 RDK X5（aarch64 / Ubuntu 22.04）上的触摸展览程序，基于 Python 3.10 + PySide6。开机直接全屏进入展览首页，无桌面、无光标，观众无法误退出。
+
+| 模块 | 说明 |
+|---|---|
+| 首页 | 四个展览入口（2×2）+ AI 对讲入口 |
+| 时间线 | 1960–1970 五个节点，手指横向滑动，点开看详情与语音解说 |
+| 展品 | 6 件展品，详情页图片可左右滑动 |
+| 人物 | 23 位“两弹一星”功勋奖章获得者（7 位追授） |
+| 历史回顾 | 1945 年历史背景与“两弹一星”成就对照；克制的示意动画（≤150 粒子、约 4 秒） |
+| AI 对讲 | 按住说话 → 语音识别 → 大模型（儿童科普约束）→ 语音合成播放；每次最多 5 轮 / 3 分钟 |
+| 管理员页 | 首页右上角连点 5 次 + 数字密码：硬件自检、退出程序 |
+
+所有展览文字来自 `data/*.json`，图片音频来自 `assets/`，均可在板子上通过外部目录替换，无需重新打包。
+
+> 当前展览文字和图片为**占位内容**（标注“【占位】”），正式内容需由展馆提供并审核。历史回顾页的地图为中性示意面板，需替换为经审核的合规底图。
+
+## 截图
+
+以下均为在 RDK X5 开发板上运行时的截图。首页为开机自启后 HDMI 屏（1920×1080，按 1024×600 设计自动放大 1.8 倍）的实际画面，其余为板上界面测试在 1024×600 下的截图。
+
+<p align="center">
+  <img src="docs/images/home-hdmi.png" width="820" alt="首页：开机直接进入，四个展览入口 + AI 对讲">
+  <br><sub>首页（开机自启后的 HDMI 实际画面）</sub>
+</p>
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/images/timeline.png" width="400" alt="时间线列表"><br><sub>时间线：横向滑动</sub></td>
+    <td align="center"><img src="docs/images/timeline-detail.png" width="400" alt="时间线详情"><br><sub>时间线详情：图片、文字、语音解说</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/exhibits.png" width="400" alt="展品列表"><br><sub>展品：3×2 网格</sub></td>
+    <td align="center"><img src="docs/images/exhibit-detail.png" width="400" alt="展品详情"><br><sub>展品详情：图片左右滑动</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/people.png" width="400" alt="人物列表"><br><sub>人物：23 位功勋奖章获得者</sub></td>
+    <td align="center"><img src="docs/images/person-detail.png" width="400" alt="人物详情"><br><sub>人物详情（追授标识）</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/history-anim.png" width="400" alt="历史回顾动画进行中"><br><sub>历史回顾：示意动画进行中</sub></td>
+    <td align="center"><img src="docs/images/history-done.png" width="400" alt="历史回顾动画结束"><br><sub>动画结束：铭记历史 · 珍爱和平</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/ai-talk.png" width="400" alt="AI 对讲正在说"><br><sub>AI 对讲：正在说（模拟模式）</sub></td>
+    <td align="center"><img src="docs/images/hwcheck.png" width="400" alt="硬件自检页"><br><sub>硬件自检：设备报告、录放音、触摸四角测试</sub></td>
+  </tr>
+</table>
+
+## 目录结构
+
+```
+main.py              程序入口（命令行参数见下）
+ui/                  页面：首页、时间线、展品、人物、历史回顾、AI 对讲、管理员 / 硬件自检
+modules/             设备层与业务逻辑
+  audio/             USB 音频设备选择、录音（16 kHz WAV）、播放
+  ai/                ASR / LLM / TTS 适配器、问答流程、内容检查、每日计数、链路自检
+  display.py         屏幕检测与按 1024×600 设计自动缩放
+  kiosk.py           全屏、隐藏光标、屏蔽退出、无操作超时、管理员热区
+  touch.py           触摸设备识别、惯性滑动、触摸坐标测试
+  paths.py           资源定位：外部目录优先，其次可执行文件内置
+data/                展览文字 JSON（timeline / exhibits / people / history / home）
+assets/              图片、音频、字体（目前为空/占位）
+config/              配置模板：ai.example.json、app.example.json、sensitive_words.txt
+packaging/           Dockerfile、一键打包脚本、systemd 服务与安装脚本
+tools/               开发用测试脚本（不打包）
+docs/                部署说明、AI 配置说明
+```
+
+## 开发与调试
+
+板子上（或任意装有 Python 3.10 的 Linux / Windows）：
+
+```bash
+python3 -m venv ~/exhibit-venv
+~/exhibit-venv/bin/pip install -r requirements.txt
+~/exhibit-venv/bin/python main.py --windowed          # 1024×600 窗口，Ctrl+Shift+Q 退出
+```
+
+> PySide6 锁定为 6.8.0.2：这是 Ubuntu 22.04（glibc 2.35）aarch64 上 pip 能安装的最新版本。
+
+常用参数：
+
+| 参数 | 作用 |
+|---|---|
+| `--windowed` | 窗口模式（开发用），不全屏、不隐藏光标 |
+| `--page NAME` | 启动后直接进入某页：`timeline` `exhibits` `people` `history` `ai` |
+| `--mock-ai` | AI 对讲使用模拟供应商，不联网 |
+| `--hwcheck` | 硬件自检页：测试音、录音回放、触摸四角测试 |
+| `--report` | 在终端打印屏幕 / 触摸 / 音频设备报告（可通过 SSH 运行） |
+| `--audio-test` | 命令行播放测试音并录音 3 秒 |
+| `--ai-test` | AI 对讲链路自检：用真实接口跑一轮（不需要麦克风） |
+| `--screenshot FILE` | 启动几秒后截图并退出（远程查看界面用） |
+
+测试脚本（在项目根目录、板子上运行）：
+
+```bash
+QT_QPA_PLATFORM=offscreen python tools/ui_smoke.py /tmp/shots   # 逐页截图 + 布局/动画/生命周期检查
+python tools/ai_smoke.py --online                                # AI 模拟流程 + 真实接口错误处理
+EXHIBIT_HOME=/opt/rdk-exhibit python tools/ai_live_test.py       # 用真实密钥跑完整链路
+```
+
+## 打包（x86_64 PC → aarch64 单文件）
+
+Windows + Docker Desktop：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File packaging\build.ps1
+```
+
+Linux / WSL：`sh packaging/build.sh`；在 aarch64 设备上原生打包：`sh packaging/build.sh --native`。
+
+产物在 `dist/`：`rdk-exhibit`（约 61 MB）、`file-check.txt`（必须含 `ARM aarch64`）、`build-info.txt`。打包脚本会检查产物中是否包含全部页面、AI 模块、HTTPS 支持与 Qt 插件，缺失即失败。默认使用国内镜像源（DaoCloud / 清华），可通过参数改为直连。`config/ai.json` 即使存在也不会被打包。
+
+## 部署到 RDK X5
+
+把 `dist/rdk-exhibit` 与 `packaging/` 下的 `install.sh`、`run-kiosk.sh`、`kiosk-session.sh`、`rdk-exhibit.service`、`uninstall-kiosk.sh`、`set-admin-pin.sh` 拷到板子同一目录，然后：
+
+```bash
+sudo sh install.sh ./rdk-exhibit exhibit   # 安装依赖、创建运行用户、安装并启用开机自启
+sudo sh set-admin-pin.sh                   # 设置管理员数字密码（只保存哈希）
+sudo reboot                                # 重启后直接进入展览首页
+```
+
+常用命令：
+
+```bash
+journalctl -t rdk-exhibit -f               # 实时日志
+sudo systemctl restart rdk-exhibit         # 重启程序（替换内容后）
+sudo sh uninstall-kiosk.sh                 # 恢复为普通桌面
+```
+
+详细步骤（USB 音箱验证、触摸坐标校准、屏幕旋转、常见问题）见 [docs/部署说明.md](docs/部署说明.md)。
+
+## 配置与内容替换
+
+板子上的外部目录 `/opt/rdk-exhibit/`（环境变量 `EXHIBIT_HOME` 可改）中的同名文件优先于可执行文件内置的版本：
+
+| 路径 | 说明 |
+|---|---|
+| `config/ai.json` | AI 对讲配置（含密钥，权限 600，只放在板子上）。模板见 `config/ai.example.json`，说明见 [docs/ai配置说明.md](docs/ai配置说明.md) |
+| `config/app.json` | 运行参数：音频设备关键字、音量、无操作超时、管理员密码哈希等。模板见 `config/app.example.json` |
+| `config/sensitive_words.txt` | AI 回复内容检查词表 |
+| `data/*.json` | 展览文字，放同名文件即可覆盖 |
+| `assets/...` | 图片 / 音频 / 字体，按 JSON 中的相对路径放置（图片请用 JPG/PNG） |
+
+AI 对讲默认使用阿里云智能语音交互（ASR + TTS）与 OpenAI 兼容接口的大模型（DeepSeek、通义千问等），也支持百度语音；改配置即可切换供应商。
+
+## 现状与待办
+
+- 已在 RDK X5（HDMI 1920×1080 显示器）上实测：开机约 27 秒进入首页，各页面、AI 对讲真实链路、开机自启、管理员入口均正常。
+- 1024×600 触摸屏与 USB 音箱尚未到货：真实触摸手感、USB 麦克风录音与音箱播放待到货后用 `--hwcheck` 验证（代码已按通用 USB 音频 / HID 触摸适配）。
+- 展览正式文字、图片、语音解说与合规地图待展馆提供。
