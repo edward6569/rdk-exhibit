@@ -1,0 +1,4 @@
+*
+!requirements.txt
+!packaging/requirements-build.txt
+!packaging/container_build.sh

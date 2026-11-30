@@ -1,0 +1,11 @@
+{
+  "title": "两弹一星",
+  "subtitle": "热爱祖国 无私奉献 自力更生 艰苦奋斗 大力协同 勇于登攀",
+  "entries": [
+    {"id": "timeline", "title": "时间线", "subtitle": "1960—1970 的五个重要时刻", "image": ""},
+    {"id": "exhibits", "title": "展品", "subtitle": "手稿、计算机、帐篷与卫星", "image": ""},
+    {"id": "people", "title": "人物", "subtitle": "23 位功勋奖章获得者", "image": ""},
+    {"id": "history", "title": "历史回顾", "subtitle": "铭记历史 珍爱和平", "image": ""}
+  ],
+  "ai": {"title": "AI 对讲", "subtitle": "问一问，两弹一星的故事", "image": ""}
+}

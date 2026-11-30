@@ -1,0 +1,26 @@
+# 构建产物（由 packaging/build.ps1 / build.sh 生成，体积大，不入库）
+dist/
+build/
+*.spec
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 本地/板端配置：含密钥或现场参数，只放在 /opt/rdk-exhibit/config/，绝不入库
+config/ai.json
+config/app.json
+config/VERSION
+
+# 运行时状态与临时文件
+state/
+*.log
+*.tmp
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

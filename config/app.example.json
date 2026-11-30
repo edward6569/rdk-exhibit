@@ -1,0 +1,27 @@
+{
+  "display": {
+    "design_width": 1024,
+    "design_height": 600,
+    "scale_factor": "auto",
+    "fullscreen": true,
+    "hide_cursor": true
+  },
+  "audio": {
+    "input_include": ["USB"],
+    "input_exclude": ["Monitor", "duplex-audio", "simple-card", "HDMI"],
+    "output_include": ["USB"],
+    "output_exclude": ["duplex-audio", "simple-card", "HDMI"],
+    "fallback_to_default": true,
+    "volume": 0.8,
+    "record_max_seconds": 8,
+    "record_min_seconds": 0.5,
+    "sample_rate": 16000
+  },
+  "kiosk": {
+    "idle_timeout_seconds": 90,
+    "admin_taps": 5,
+    "admin_tap_window_seconds": 3,
+    "admin_password_sha256": ""
+  },
+  "logging": { "level": "INFO" }
+}

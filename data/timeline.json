@@ -1,0 +1,26 @@
+{
+  "title": "时间线",
+  "subtitle": "左右滑动，点击节点查看详情",
+  "nodes": [
+    {"id": "df1", "year": "1960", "date": "1960年11月5日", "title": "东风一号",
+     "summary": "【占位】第一枚近程导弹发射成功。",
+     "text": "【占位】正式介绍文字由展馆提供并审核。",
+     "image": "images/timeline/df1.jpg", "audio": "audio/timeline/df1.mp3"},
+    {"id": "abomb", "year": "1964", "date": "1964年10月16日", "title": "第一颗原子弹",
+     "summary": "【占位】第一颗原子弹爆炸成功。",
+     "text": "【占位】正式介绍文字由展馆提供并审核。",
+     "image": "images/timeline/abomb.jpg", "audio": "audio/timeline/abomb.mp3"},
+    {"id": "combo", "year": "1966", "date": "1966年10月27日", "title": "两弹结合",
+     "summary": "【占位】导弹核武器试验成功。",
+     "text": "【占位】正式介绍文字由展馆提供并审核。",
+     "image": "images/timeline/combo.jpg", "audio": "audio/timeline/combo.mp3"},
+    {"id": "hbomb", "year": "1967", "date": "1967年6月17日", "title": "第一颗氢弹",
+     "summary": "【占位】第一颗氢弹空爆试验成功。",
+     "text": "【占位】正式介绍文字由展馆提供并审核。",
+     "image": "images/timeline/hbomb.jpg", "audio": "audio/timeline/hbomb.mp3"},
+    {"id": "dfh1", "year": "1970", "date": "1970年4月24日", "title": "东方红一号",
+     "summary": "【占位】第一颗人造地球卫星发射成功。",
+     "text": "【占位】正式介绍文字由展馆提供并审核。",
+     "image": "images/timeline/dfh1.jpg", "audio": "audio/timeline/dfh1.mp3"}
+  ]
+}

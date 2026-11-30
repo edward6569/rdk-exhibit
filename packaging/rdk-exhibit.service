@@ -1,0 +1,33 @@
+# /etc/systemd/system/rdk-exhibit.service
+# 开机直接启动：最小 X11（无桌面、无窗口管理器、无光标）+ 展览程序，崩溃自动重启。
+# 管理员在程序内“退出程序”时退出码为 10，此时不再重启（RestartPreventExitStatus=10）。
+[Unit]
+Description=RDK X5 "两弹一星" 触摸展览
+After=systemd-user-sessions.service network-online.target sound.target
+Wants=network-online.target
+Conflicts=getty@tty1.service
+After=getty@tty1.service
+
+[Service]
+Type=simple
+User=exhibit
+# 以登录会话方式运行：logind 会创建 /run/user/<uid>，用户级 PulseAudio/PipeWire 才能工作
+PAMName=login
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+StandardInput=tty
+StandardOutput=journal
+StandardError=journal
+# 程序经 PAM 登录会话运行，会被移入 session-N.scope，用 journalctl -u 查不到；统一打标识，用 journalctl -t rdk-exhibit 查看
+SyslogIdentifier=rdk-exhibit
+UnsetEnvironment=TERM
+Environment=EXHIBIT_HOME=/opt/rdk-exhibit
+Environment=QT_QPA_PLATFORM=xcb
+ExecStart=/opt/rdk-exhibit/bin/run-kiosk.sh
+Restart=always
+RestartSec=3
+RestartPreventExitStatus=10
+
+[Install]
+WantedBy=multi-user.target

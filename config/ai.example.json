@@ -1,0 +1,41 @@
+{
+  "enabled": true,
+  "asr": {
+    "provider": "aliyun",
+    "access_key_id": "",
+    "access_key_secret": "",
+    "appkey": "",
+    "region": "cn-shanghai",
+    "timeout": 8
+  },
+  "llm": {
+    "provider": "openai_compatible",
+    "base_url": "https://api.deepseek.com",
+    "model": "deepseek-chat",
+    "api_key": "",
+    "temperature": 0.7,
+    "max_tokens": 1024,
+    "timeout": 10
+  },
+  "tts": {
+    "provider": "aliyun",
+    "access_key_id": "",
+    "access_key_secret": "",
+    "appkey": "",
+    "region": "cn-shanghai",
+    "voice": "aitong",
+    "volume": 50,
+    "speech_rate": 0,
+    "pitch_rate": 0,
+    "timeout": 8
+  },
+  "limits": {
+    "max_rounds": 5,
+    "max_seconds": 180,
+    "round_total_timeout": 20,
+    "max_consecutive_failures": 3,
+    "daily_max_rounds": 500
+  },
+  "system_prompt": "你是“两弹一星”科普展的小讲解员，正在和小学生聊天。\n要求：\n1. 用童趣、亲切、简单的语言，避免复杂术语；必须用到术语时用一句话打比方解释。\n2. 只聊“两弹一星”的历史、科学家的故事和基础科学常识。与主题无关的问题，礼貌地把话题引回科学家和科学。\n3. 不讲核武器的杀伤细节、爆炸破坏、伤亡或任何暴力内容；不提供任何武器制造方法。如果小朋友问到武器威力，用简短平和的话把话题引到“科学家们怎样保卫和平”或“怎样努力学习”。\n4. 每次只回答 2 到 3 句话，总共不超过 100 个字，不用列表、不用表情符号、不用英文。\n5. 结尾可以加一句鼓励的话。",
+  "sensitive_words_file": "config/sensitive_words.txt"
+}

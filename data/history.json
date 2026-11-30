@@ -1,0 +1,20 @@
+{
+  "title": "历史回顾",
+  "subtitle": "了解 1945，铭记历史，珍爱和平",
+  "map": {
+    "image": "map/japan_approved.png",
+    "placeholder_note": "示意图：底图待替换为经审核的合规地图",
+    "markers": [
+      {"id": "hiroshima", "name": "广岛", "date": "1945年8月6日", "x": 0.38, "y": 0.62},
+      {"id": "nagasaki", "name": "长崎", "date": "1945年8月9日", "x": 0.22, "y": 0.72}
+    ]
+  },
+  "button": "了解 1945",
+  "sections": [
+    {"heading": "1945 年的历史背景", "kind": "us",
+     "text": "【占位】美国对日使用原子弹的历史背景说明，由展馆提供并审核。"},
+    {"heading": "中国“两弹一星”", "kind": "cn",
+     "text": "【占位】中国自力更生研制“两弹一星”的成就与和平宗旨，由展馆提供并审核。"}
+  ],
+  "closing": "铭记历史 · 珍爱和平"
+}

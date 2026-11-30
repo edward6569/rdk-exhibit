@@ -1,0 +1,24 @@
+{
+  "title": "展品",
+  "subtitle": "点击展品查看详情",
+  "items": [
+    {"id": "yumin", "title": "于敏手稿", "summary": "【占位】简介",
+     "text": "【占位】正式介绍文字由展馆提供并审核。",
+     "images": ["images/exhibits/yumin_1.jpg", "images/exhibits/yumin_2.jpg"], "audio": "audio/exhibits/yumin.mp3"},
+    {"id": "dengjiaxian", "title": "邓稼先履历表", "summary": "【占位】简介",
+     "text": "【占位】正式介绍文字由展馆提供并审核。",
+     "images": ["images/exhibits/dengjiaxian_1.jpg"], "audio": "audio/exhibits/dengjiaxian.mp3"},
+    {"id": "timer", "title": "爆炸程序时间指示器", "summary": "【占位】简介",
+     "text": "【占位】正式介绍文字由展馆提供并审核。",
+     "images": ["images/exhibits/timer_1.jpg"], "audio": "audio/exhibits/timer.mp3"},
+    {"id": "calculator", "title": "手摇计算机", "summary": "【占位】简介",
+     "text": "【占位】正式介绍文字由展馆提供并审核。",
+     "images": ["images/exhibits/calculator_1.jpg"], "audio": "audio/exhibits/calculator.mp3"},
+    {"id": "tents", "title": "“三顶帐篷”", "summary": "【占位】简介",
+     "text": "【占位】正式介绍文字由展馆提供并审核。",
+     "images": ["images/exhibits/tents_1.jpg"], "audio": "audio/exhibits/tents.mp3"},
+    {"id": "dfh1_model", "title": "东方红一号卫星模型", "summary": "【占位】简介",
+     "text": "【占位】正式介绍文字由展馆提供并审核。",
+     "images": ["images/exhibits/dfh1_model_1.jpg"], "audio": "audio/exhibits/dfh1_model.mp3"}
+  ]
+}
