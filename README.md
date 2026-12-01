@@ -53,6 +53,7 @@
 ```
 main.py              程序入口（命令行参数见下）
 ui/                  页面：首页、时间线、展品、人物、历史回顾、AI 对讲、管理员 / 硬件自检
+  games/             三个小游戏（试验功能，默认关闭）
 modules/             设备层与业务逻辑
   audio/             USB 音频设备选择、录音（16 kHz WAV）、播放
   ai/                ASR / LLM / TTS 适配器、问答流程、内容检查、每日计数、链路自检
@@ -60,7 +61,7 @@ modules/             设备层与业务逻辑
   kiosk.py           全屏、隐藏光标、屏蔽退出、无操作超时、管理员热区
   touch.py           触摸设备识别、惯性滑动、触摸坐标测试
   paths.py           资源定位：外部目录优先，其次可执行文件内置
-data/                展览文字 JSON（timeline / exhibits / people / history / home）
+data/                展览文字 JSON（timeline / exhibits / people / history / home / games）
 assets/              图片（来源见 docs/图片来源.md）、音频、字体
 config/              配置模板：ai.example.json、app.example.json、sensitive_words.txt
 packaging/           Dockerfile、一键打包脚本、systemd 服务与安装脚本
@@ -135,6 +136,40 @@ sudo sh uninstall-kiosk.sh                 # 恢复为普通桌面
 
 详细步骤（USB 音箱验证、触摸坐标校准、屏幕旋转、常见问题）见 [docs/部署说明.md](docs/部署说明.md)。
 
+## 小游戏（试验功能，默认关闭）
+
+“趣味互动”里有三个小游戏，目前是试验功能，**默认关闭**。关闭时首页、导航和正式版完全一致，游戏页面也无法进入。
+
+| 游戏 | 玩法 |
+|---|---|
+| 科学家猜猜乐 | 4×3 共 12 张卡、6 对，每对是同一位科学家的照片卡和姓名卡。每局从 20 位有授权照片的人物中随机抽 6 位。配对成功后保持翻开并显示成就标签，翻错 0.8 秒后翻回；全部配对后显示步数和用时。 |
+| 历史时刻猜猜猜 | 从时间线的 5 个关键年份（1960、1964、1966、1967、1970）中随机选一个。用 −5 / −1 / +1 / +5 大按钮调年份后提交，提示“早了 / 晚了”并缩小范围，猜中后显示当年的事件。不用键盘和输入框。 |
+| 拼大国重器 | 东方红一号卫星图片切成 3×3 共 9 块并打乱。点一块选中，再点另一块交换位置；复原后播放成功音效并显示名称与年份。 |
+
+![科学家猜猜乐](docs/images/game-memory.png)
+![历史时刻猜猜猜](docs/images/game-year.png)
+![拼大国重器](docs/images/game-puzzle.png)
+
+（以上为开发机离屏渲染截图，尚未在板子上实机截图。）
+
+**开启 / 关闭**：在板子的 `/opt/rdk-exhibit/config/app.json` 里加上（或改为 `false` 关闭），然后 `sudo systemctl restart rdk-exhibit`，无需重新打包：
+
+```json
+"games": { "enabled": true }
+```
+
+开启后首页右栏分成上下两块：上面是 AI 对讲，下面是“趣味互动”入口。
+
+**内容**：游戏文字在 `data/games.json`，同样可以放到外部目录覆盖。
+
+- `memory.people`：参与翻牌的人物 id 和成就标签（标签为初稿，待审核）。于敏、陈能宽、周光召三位暂用百度百科临时图，未列入。
+- `year.nodes`：参与猜年份的时间线节点 id；`min` / `max` 是初始范围。
+- `puzzle.items`：拼图图片、裁剪范围 `crop`（原图像素 `[x, y, 宽, 高]`，不写则从中间裁成 4:3）、名称、年份与介绍，可以加多张，每局随机。
+
+**音效**：配对成功、翻错 / 猜错、过关三种提示音由程序用正弦波合成（`ui/games/common.py`），不依赖外部素材，没有版权问题。
+
+**测试**：`QT_QPA_PLATFORM=offscreen python tools/games_smoke.py /tmp/game_shots` 会检查开关、三个游戏的完整通关流程并逐步截图。
+
 ## 配置与内容替换
 
 板子上的外部目录 `/opt/rdk-exhibit/`（环境变量 `EXHIBIT_HOME` 可改）中的同名文件优先于可执行文件内置的版本：
@@ -156,4 +191,5 @@ AI 对讲默认使用阿里云智能语音交互（ASR + TTS）与 OpenAI 兼容
 - 已在 RDK X5（HDMI 1920×1080 显示器）上实测：开机约 27 秒进入首页，各页面、AI 对讲真实链路、开机自启、管理员入口均正常。
 - 已接入 1024×600 HDMI 触摸屏（ILI 多点触摸控制器，USB HID）：免驱识别，按原生分辨率 1:1 显示，点按与页面切换正常。触摸 USB 线须接屏幕上的数据（Touch）口；换屏后重启程序或板子即可按新分辨率适配。
 - 展览文字为初稿（待审核）；时间线、展品、人物共 34 段语音解说已用 `tools/gen_narration.py` 离线合成，存放在板子的 `/opt/rdk-exhibit/assets/audio/`（不入库），详见 [docs/展览文字说明.md](docs/展览文字说明.md)。
+- 三个小游戏已完成开发（试验功能，默认关闭），尚未在板子上实测；成就标签文字待审核。
 - 待办：USB 音箱的麦克风录音与播放待用 `--hwcheck` 完整验证；触摸四角精度待现场测试；百度百科临时图替换、专业配音与合规地图待展馆提供。

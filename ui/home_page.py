@@ -23,6 +23,7 @@ DEFAULT = {
         {"id": "history", "title": "历史回顾", "subtitle": ""},
     ],
     "ai": {"title": "AI 对讲", "subtitle": "问一问，两弹一星的故事"},
+    "games": {"title": "趣味互动", "subtitle": "三个小游戏"},
 }
 
 
@@ -73,8 +74,19 @@ class HomePage(Page):
         self.ai_card = PressableCard(_s(ai.get("title"), "AI 对讲"), self._ai_sub, services.content.asset(ai.get("image")),
                                      QSize(280, 456), title_px=theme.FONT_TITLE + 6)
         self.ai_card.clicked.connect(lambda: self.s.nav("ai"))
-        grid.addWidget(self.ai_card, 0, 2, 2, 1)
         self.cards["ai"] = self.ai_card
+        games = data.get("games") if isinstance(data.get("games"), dict) else DEFAULT["games"]
+        if services.cfg.get("games", {}).get("enabled", False):
+            # 小游戏开启：右栏上下分成 AI 对讲 + 趣味互动两块
+            self.ai_card.setMinimumSize(QSize(280, 220))
+            grid.addWidget(self.ai_card, 0, 2)
+            gc = PressableCard(_s(games.get("title"), "趣味互动"), _s(games.get("subtitle")),
+                               services.content.asset(games.get("image")), QSize(280, 220))
+            gc.clicked.connect(lambda: self.s.nav("games"))
+            grid.addWidget(gc, 1, 2)
+            self.cards["games"] = gc
+        else:
+            grid.addWidget(self.ai_card, 0, 2, 2, 1)
         grid.setColumnStretch(0, 33)
         grid.setColumnStretch(1, 33)
         grid.setColumnStretch(2, 30)

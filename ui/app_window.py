@@ -30,7 +30,13 @@ PAGES = {
     "people": ("ui.people_page", "PeoplePage"),
     "history": ("ui.history_page", "HistoryPage"),
     "ai": ("ui.ai_page", "AiPage"),
+    # 小游戏（试验功能，config games.enabled 关闭时首页不显示入口，也不允许进入）
+    "games": ("ui.games.hub_page", "GamesHubPage"),
+    "game_memory": ("ui.games.memory_page", "MemoryGamePage"),
+    "game_year": ("ui.games.year_page", "YearGamePage"),
+    "game_puzzle": ("ui.games.puzzle_page", "PuzzleGamePage"),
 }
+GAME_PAGES = {"games", "game_memory", "game_year", "game_puzzle"}
 
 
 class ComingSoonPage(Page):
@@ -107,7 +113,9 @@ class AppWindow(QWidget):
                     log.info("页面 %s 尚未实现，显示占位页", name)
                 else:
                     log.exception("页面 %s 加载失败，显示占位页", name)
-                titles = {"timeline": "时间线", "exhibits": "展品", "people": "人物", "history": "历史回顾", "ai": "AI 对讲"}
+                titles = {"timeline": "时间线", "exhibits": "展品", "people": "人物", "history": "历史回顾", "ai": "AI 对讲",
+                          "games": "趣味互动", "game_memory": "科学家猜猜乐", "game_year": "历史时刻猜猜猜",
+                          "game_puzzle": "拼大国重器"}
                 page = ComingSoonPage(self.s, titles.get(name, name))
         page.name = name
         self.pages[name] = page
@@ -115,6 +123,9 @@ class AppWindow(QWidget):
         return page
 
     def go(self, name: str, **kwargs):
+        if name in GAME_PAGES and not self.s.cfg.get("games", {}).get("enabled", False):
+            log.warning("小游戏未开启（games.enabled=false），忽略进入 %s", name)
+            return
         old = self.pages.get(self.current)
         if old is not None:
             try:

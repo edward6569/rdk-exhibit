@@ -7,5 +7,6 @@
     {"id": "people", "title": "人物", "subtitle": "23 位功勋奖章获得者", "image": ""},
     {"id": "history", "title": "历史回顾", "subtitle": "铭记历史 珍爱和平", "image": ""}
   ],
-  "ai": {"title": "AI 对讲", "subtitle": "问一问，两弹一星的故事", "image": ""}
+  "ai": {"title": "AI 对讲", "subtitle": "问一问，两弹一星的故事", "image": ""},
+  "games": {"title": "趣味互动", "subtitle": "翻牌、猜年份、拼图", "image": ""}
 }

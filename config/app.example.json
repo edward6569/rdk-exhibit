@@ -23,5 +23,6 @@
     "admin_tap_window_seconds": 3,
     "admin_password_sha256": ""
   },
+  "games": { "enabled": false },
   "logging": { "level": "INFO" }
 }

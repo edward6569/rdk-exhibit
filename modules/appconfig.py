@@ -37,6 +37,8 @@ DEFAULTS: dict = {
         "admin_tap_window_seconds": 3,
         "admin_password_sha256": "",
     },
+    # 小游戏（试验功能，默认关闭）：开启后首页右侧出现“趣味互动”入口
+    "games": {"enabled": False},
     "logging": {"level": "INFO"},
 }
 
