@@ -1,11 +1,19 @@
 {
   "title": "两弹一星",
-  "subtitle": "热爱祖国 无私奉献 自力更生 艰苦奋斗 大力协同 勇于登攀",
+  "kicker": "TWO BOMBS · ONE SATELLITE",
+  "stat": {"value": "1964 → 1970", "caption": "原子弹 · 氢弹 · 东方红一号"},
   "entries": [
-    {"id": "timeline", "title": "时间线", "subtitle": "1960—1970 的五个重要时刻", "image": ""},
-    {"id": "exhibits", "title": "展品", "subtitle": "手稿、计算机、帐篷与卫星", "image": ""},
-    {"id": "people", "title": "人物", "subtitle": "23 位功勋奖章获得者", "image": ""},
-    {"id": "history", "title": "历史回顾", "subtitle": "铭记历史 珍爱和平", "image": ""}
+    {"id": "timeline", "title": "时间线", "subtitle": "1960—1970 的五个重要时刻", "code": "01 / TIMELINE", "image": "images/timeline/abomb.jpg"},
+    {"id": "exhibits", "title": "展品", "subtitle": "手稿、计算机、帐篷与卫星", "code": "02 / EXHIBITS", "image": "images/exhibits/dfh1_model_1.jpg"},
+    {"id": "people", "title": "人物", "subtitle": "23 位功勋奖章获得者", "code": "03 / PEOPLE", "image": "images/people/p04.jpg"},
+    {"id": "history", "title": "历史回顾", "subtitle": "铭记历史 珍爱和平", "code": "04 / HISTORY", "image": "images/timeline/hbomb.jpg"}
   ],
-  "ai": {"title": "AI 对讲", "subtitle": "问一问，两弹一星的故事", "image": ""}
+  "ai": {"title": "AI 对讲", "subtitle": "问一问，两弹一星的故事", "code": "05 / AI TALK", "image": ""},
+  "quotes": [
+    {"text": "热爱祖国、无私奉献，自力更生、艰苦奋斗，大力协同、勇于登攀", "author": "“两弹一星”精神"},
+    {"text": "我的事业在中国，我的成就在中国，我的归宿在中国。", "author": "钱学森"},
+    {"text": "假如生命终结之后能够再生，那么，我仍选择中国，选择核事业。", "author": "邓稼先"},
+    {"text": "我愿以身许国。", "author": "王淦昌"},
+    {"text": "淡泊以明志，宁静以致远。", "author": "于敏的座右铭"}
+  ]
 }

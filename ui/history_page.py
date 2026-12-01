@@ -425,10 +425,10 @@ class SectionCard(QFrame):
         kind = str(sec.get("kind") or "").lower()
         accent = {"us": US_ACCENT, "cn": CN_ACCENT}.get(kind, theme.SUBTEXT)
         tag_text = str(sec.get("label") or KIND_LABELS.get(kind, ""))
-        bg = "rgba(143,166,194,0.08)" if kind == "us" else ("rgba(224,176,74,0.08)" if kind == "cn" else theme.PANEL)
+        bg = "rgba(143,166,194,0.08)" if kind == "us" else ("rgba(224,176,74,0.08)" if kind == "cn" else theme.CARD_CSS)
         self.setObjectName("histSection")
         self.setStyleSheet(
-            f"QFrame#histSection {{ background: {bg}; border: 1px solid {theme.CARD_BORDER};"
+            f"QFrame#histSection {{ background: {bg}; border: 1px solid {theme.CARD_BORDER_CSS};"
             f" border-left: 6px solid {accent}; border-radius: 12px; }}"
             f" QFrame#histSection QLabel {{ background: transparent; border: none; }}")
         lay = QVBoxLayout(self)
@@ -527,7 +527,7 @@ class HistoryPage(Page):
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 8, 0, 0)
         root.setSpacing(4)
-        root.addWidget(header(str(data.get("title") or "历史回顾"), str(data.get("subtitle") or "")))
+        root.addWidget(header(str(data.get("title") or "历史回顾"), str(data.get("subtitle") or ""), kicker="04 / HISTORY"))
         root.addLayout(body, 1)
 
     @property

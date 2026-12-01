@@ -8,14 +8,14 @@ import time
 from pathlib import Path
 
 from PySide6.QtCore import QPointF, QRectF, QSize, Qt, Signal
-from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath, QPen
+from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (QAbstractButton, QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton,
                                QScrollArea, QScroller, QSizePolicy, QStackedWidget, QVBoxLayout, QWidget)
 
 from modules.touch import enable_kinetic_scroll
 
 from . import theme
-from .widgets import ImageBox, NarrationButton, Page, header, label
+from .widgets import ImageBox, NarrationButton, Page, header, label, paint_card
 
 COLS = 3
 CARD_MIN = QSize(260, 220)
@@ -34,8 +34,9 @@ def _s(v) -> str:
 class ExhibitCard(QAbstractButton):
     """展品卡片：上方缩略图（第一张图，缺图画占位），下方标题与简介。按下变金色并内缩。"""
 
-    def __init__(self, title: str, summary: str, image: Path | None, parent=None):
+    def __init__(self, title: str, summary: str, image: Path | None, parent=None, code: str = ""):
         super().__init__(parent)
+        self._code = code
         self.setMinimumSize(CARD_MIN)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -51,12 +52,14 @@ class ExhibitCard(QAbstractButton):
         self.sum_lb.setWordWrap(True)
         self.sum_lb.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         self.sum_lb.setVisible(bool(summary))
+        if code:
+            self.title_lb.setContentsMargins(0, 0, 52, 0)  # 右侧给编号让位
         for w in (self.thumb, self.title_lb, self.sum_lb):
             w.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         self._apply_colors(False)
 
         lay = QVBoxLayout(self)
-        lay.setContentsMargins(12, 12, 12, 10)
+        lay.setContentsMargins(10, 10, 10, 10)
         lay.setSpacing(4)
         lay.addWidget(self.thumb, 1)
         lay.addWidget(self.title_lb)
@@ -67,31 +70,29 @@ class ExhibitCard(QAbstractButton):
     def sizeHint(self):  # noqa: N802
         return self.minimumSize()
 
-    def _apply_colors(self, down: bool):
-        fg = theme.BG if down else theme.TEXT
-        sub = theme.BG if down else theme.SUBTEXT
-        self.title_lb.setStyleSheet(f"font-size: {theme.FONT_H2 + 1}px; font-weight: bold; color: {fg}; background: transparent;")
-        self.sum_lb.setStyleSheet(f"font-size: {theme.FONT_SMALL + 2}px; color: {sub}; background: transparent;")
-        self.sum_lb.setMaximumHeight(int((theme.FONT_SMALL + 2) * 1.45 * 2) + 2)  # 简介最多约两行
+    def _apply_colors(self, down: bool):  # noqa: ARG002  按下态由 paintEvent 的淡金色叠层表示，文字颜色不变
+        self.title_lb.setStyleSheet(f"font-size: {theme.FONT_H2}px; font-weight: bold; color: {theme.TEXT};"
+                                    " letter-spacing: 1px; background: transparent;")
+        self.sum_lb.setStyleSheet(f"font-size: {theme.FONT_SMALL + 1}px; color: {theme.SUBTEXT}; background: transparent;")
+        self.sum_lb.setMaximumHeight(int((theme.FONT_SMALL + 1) * 1.45 * 2) + 2)  # 简介最多约两行
 
     def paintEvent(self, _):  # noqa: N802
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         r = QRectF(self.rect()).adjusted(2, 2, -2, -2)
         down = self.isDown()
-        if down:
-            r = r.adjusted(4, 4, -4, -4)
         path = QPainterPath()
         path.addRoundedRect(r, theme.RADIUS, theme.RADIUS)
-        if down:
-            p.fillPath(path, QColor(theme.ACCENT))
-        else:
-            g = QLinearGradient(r.topLeft(), r.bottomRight())
-            g.setColorAt(0, QColor(theme.CARD).lighter(115))
-            g.setColorAt(1, QColor(theme.CARD))
-            p.fillPath(path, g)
-            p.setPen(QPen(QColor(theme.CARD_BORDER), 2))
-            p.drawPath(path)
+        paint_card(p, path, down)
+        if self._code:
+            # 编号写在缩略图下沿右侧、标题行的右上方
+            f = theme.num_font(13)
+            f.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, 2)
+            p.setFont(f)
+            p.setPen(QColor(theme.ACCENT))
+            y = self.thumb.geometry().bottom() + 4
+            p.drawText(QRectF(r.left(), y, r.width() - 14, 20),
+                       Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop, self._code)
         p.end()
 
 
@@ -265,7 +266,7 @@ class ExhibitsPage(Page):
         self._last_scroll_motion = 0.0
         self._moving = False
 
-        self.head = header(_s(data.get("title")) or "展品", _s(data.get("subtitle")))
+        self.head = header(_s(data.get("title")) or "展品", _s(data.get("subtitle")), kicker="02 / EXHIBITS")
         self._head_sub = self.head.findChild(QLabel, "subtitle")
 
         self.stack = QStackedWidget()
@@ -301,7 +302,7 @@ class ExhibitsPage(Page):
             imgs = it.get("images")
             first = imgs[0] if isinstance(imgs, list) and imgs else None
             card = ExhibitCard(_s(it.get("title")) or "展品", _s(it.get("summary")),
-                               self.s.content.asset(_s(first)) if first else None)
+                               self.s.content.asset(_s(first)) if first else None, code=f"NO.{i + 1:02d}")
             card.clicked.connect(lambda _=False, idx=i: self._on_card(idx))
             grid.addWidget(card, i // COLS, i % COLS)
         for c in range(COLS):
