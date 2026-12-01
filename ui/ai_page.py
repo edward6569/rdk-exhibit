@@ -189,7 +189,8 @@ class AiPage(Page):
         right_w = QWidget()
         right_w.setLayout(right)
         right_w.setFixedWidth(360)
-        right_w.setStyleSheet(f"QWidget#aiRight {{ background:{theme.PANEL}; border-radius:{theme.RADIUS}px; }}")
+        right_w.setStyleSheet(f"QWidget#aiRight {{ background:{theme.CARD_CSS}; border: 1px solid {theme.CARD_BORDER_CSS};"
+                              f" border-radius:{theme.RADIUS}px; }}")
         right_w.setObjectName("aiRight")
         right_w.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
 
@@ -202,7 +203,7 @@ class AiPage(Page):
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 8, 0, 0)
         root.setSpacing(8)
-        root.addWidget(header("AI 对讲", "问一问，两弹一星的故事"))
+        root.addWidget(header("AI 对讲", "问一问，两弹一星的故事", kicker="05 / AI TALK"))
         root.addLayout(body, 1)
 
     # ---------------- 生命周期 ----------------

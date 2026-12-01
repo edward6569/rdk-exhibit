@@ -49,8 +49,8 @@ class YearGamePage(Page):
         self.year_lbl = label("", "title")
         self.year_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.year_lbl.setFixedHeight(130)
-        self.year_lbl.setStyleSheet(f"font-size: 96px; font-weight: bold; color: {theme.TEXT};"
-                                    f" background: {theme.PANEL}; border: 2px solid {theme.CARD_BORDER};"
+        self.year_lbl.setStyleSheet(f"{theme.num_css(112, 4)} color: {theme.ACCENT};"
+                                    f" background: {theme.CARD_CSS}; border: 1px solid {theme.CARD_BORDER_CSS};"
                                     f" border-radius: 20px;")
         steps = QHBoxLayout()
         steps.setSpacing(theme.GAP)
@@ -133,7 +133,7 @@ class YearGamePage(Page):
         root.setContentsMargins(0, 0, 0, theme.MARGIN)
         root.setSpacing(8)
         root.addWidget(header(text(cfg.get("title"), "历史时刻猜猜猜"),
-                              text(cfg.get("subtitle"), "调整年份后点“提交”，猜猜是哪一年")))
+                              text(cfg.get("subtitle"), "调整年份后点“提交”，猜猜是哪一年"), kicker="06-2 / YEAR"))
         root.addLayout(body, 1)
 
         self.answer: dict | None = None
