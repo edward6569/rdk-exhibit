@@ -77,26 +77,52 @@ class _ElidedLabel(QLabel):
         QLabel.setText(self, self.fontMetrics().elidedText(self._full, Qt.TextElideMode.ElideRight, max(0, self.width())))
 
 
-def header(title: str, subtitle: str = "") -> QWidget:
-    """页面标题栏：左侧预留 SAFE 宽度给返回主页按钮，右侧预留 SAFE 宽度给音量按钮。"""
+def header(title: str, subtitle: str = "", kicker: str = "") -> QWidget:
+    """页面标题栏：左侧预留 SAFE 宽度给返回主页按钮，右侧预留 SAFE 宽度给音量按钮。
+
+    kicker 是标题上方的英文小编号（如 “02 / EXHIBITS”），用数字字体、金色显示。
+    """
     w = QWidget()
     lay = QHBoxLayout(w)
-    lay.setContentsMargins(theme.SAFE, 0, theme.SAFE, 0)
+    lay.setContentsMargins(theme.SAFE, 0, theme.SAFE, 0 if not kicker else 4)
     lay.setSpacing(12)
     t = _ElidedLabel(title, "title")
     # 标题按自然宽度占位（最多 560），只有超长时才省略；用样式表里的标题字号计算宽度
     tf = QFont()
     tf.setPixelSize(theme.FONT_TITLE)
     tf.setBold(True)
+    tf.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, 3)  # 与样式表 QLabel#title 的 letter-spacing 一致
     t.setMinimumWidth(min(QFontMetrics(tf).horizontalAdvance(title) + 12, 560))
     t.setMaximumWidth(560)
-    lay.addWidget(t)
+    if kicker:
+        col = QVBoxLayout()
+        col.setContentsMargins(0, 6, 0, 0)
+        col.setSpacing(0)
+        k = QLabel(kicker)
+        k.setObjectName("kicker")
+        col.addWidget(k)
+        col.addWidget(t)
+        lay.addLayout(col)
+    else:
+        lay.addWidget(t)
     if subtitle:
         s = _ElidedLabel(subtitle, "subtitle")
+        if kicker:
+            s.setContentsMargins(0, 0, 0, 6)
         lay.addWidget(s, 1, Qt.AlignmentFlag.AlignBottom)
     lay.addStretch(1 if not subtitle else 0)
     w.setFixedHeight(theme.SAFE - 8)
     return w
+
+
+def paint_card(p: QPainter, path: QPainterPath, pressed: bool = False):
+    """统一的卡片外观：半透明深红底（透出星河背景）+ 金色细描边；按下时叠一层淡金色、描边加粗。"""
+    p.fillPath(path, QColor(*theme.rgba(theme.BG_EDGE, 120)))
+    if pressed:
+        p.fillPath(path, QColor(*theme.rgba(theme.ACCENT, 46)))
+    p.setPen(QPen(QColor(theme.ACCENT) if pressed else QColor(*theme.rgba(theme.ACCENT, 95)), 2 if pressed else 1))
+    p.setBrush(Qt.BrushStyle.NoBrush)
+    p.drawPath(path)
 
 
 def label(text: str, kind: str = "body", wrap: bool = True) -> QLabel:
@@ -108,17 +134,23 @@ def label(text: str, kind: str = "body", wrap: bool = True) -> QLabel:
 
 
 class PressableCard(QAbstractButton):
-    """大触摸卡片：标题 + 副标题 + 可选图片；按下变金色并轻微内缩。"""
+    """大触摸卡片（首页入口）：半透明深红底 + 暗化的配图 + 金色短线、英文编号、标题、副标题和右下角箭头圈。
+
+    配图与底部压暗渐变按卡片尺寸合成一次并缓存；按下时描边变金、整体加一层淡金色，不做动画。
+    子类可重写 paint_decor() 在文字上方加装饰（如 AI 卡片的麦克风圆环）。
+    """
 
     def __init__(self, title: str, subtitle: str = "", image: Path | None = None, min_size: QSize = QSize(200, 120),
-                 parent=None, title_px: int = theme.FONT_H2 + 4):
+                 parent=None, title_px: int = theme.FONT_H2 + 6, code: str = ""):
         super().__init__(parent)
-        self._title, self._subtitle, self._title_px = title, subtitle, title_px
+        self._title, self._subtitle, self._title_px, self._code = title, subtitle, title_px, code
         self._pix = load_pixmap(image, 1024)
-        self._cache = _ScaledCache()
+        self._bg_key = None
+        self._bg = QPixmap()
         self.setMinimumSize(min_size)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setAccessibleName(title)
 
     def sizeHint(self):  # noqa: N802
         return self.minimumSize()
@@ -128,56 +160,111 @@ class PressableCard(QAbstractButton):
             self._subtitle = text
             self.update()
 
+    def _background(self, size: QSize) -> QPixmap:
+        """卡片底图：半透明底 + 38% 不透明度的配图 + 底部压暗渐变，按尺寸缓存。"""
+        key = (self._pix.cacheKey(), size.width(), size.height())
+        if key == self._bg_key:
+            return self._bg
+        pm = QPixmap(size)
+        pm.fill(Qt.GlobalColor.transparent)
+        p = QPainter(pm)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        r = QRectF(0, 0, size.width(), size.height())
+        path = QPainterPath()
+        path.addRoundedRect(r, theme.RADIUS, theme.RADIUS)
+        p.setClipPath(path)
+        p.fillRect(r, QColor(*theme.rgba(theme.BG_EDGE, 120)))
+        if not self._pix.isNull():
+            img = self._pix.scaled(size, Qt.AspectRatioMode.KeepAspectRatioByExpanding,
+                                   Qt.TransformationMode.SmoothTransformation)
+            p.setOpacity(0.38)
+            # 人像类竖图偏上取景，横图居中
+            y = 0 if img.height() > img.width() else (size.height() - img.height()) / 2
+            p.drawPixmap(QPointF((size.width() - img.width()) / 2, y), img)
+            p.setOpacity(1.0)
+        g = QLinearGradient(r.topLeft(), r.bottomLeft())
+        g.setColorAt(0.25, QColor(*theme.rgba(theme.BG_EDGE, 0)))
+        g.setColorAt(0.95, QColor(*theme.rgba("#3c0308", 225)))
+        p.fillRect(r, g)
+        p.end()
+        self._bg_key, self._bg = key, pm
+        return pm
+
+    def paint_decor(self, p: QPainter, r: QRectF):  # noqa: ARG002
+        pass
+
     def paintEvent(self, _):  # noqa: N802
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         pressed = self.isDown()
         full = QRectF(self.rect()).adjusted(2, 2, -2, -2)
-        r = QRectF(full)
-        if pressed:
-            r = r.adjusted(4, 4, -4, -4)
+        r = full.adjusted(3, 3, -3, -3) if pressed else full
         path = QPainterPath()
         path.addRoundedRect(r, theme.RADIUS, theme.RADIUS)
+        p.save()
+        p.setClipPath(path)
+        p.drawPixmap(full.topLeft(), self._background(full.size().toSize()))
         if pressed:
-            p.fillPath(path, QColor(theme.ACCENT))
-        else:
-            g = QLinearGradient(r.topLeft(), r.bottomRight())
-            g.setColorAt(0, QColor(theme.CARD).lighter(115))
-            g.setColorAt(1, QColor(theme.CARD))
-            p.fillPath(path, g)
-            p.setPen(QPen(QColor(theme.CARD_BORDER), 2))
-            p.drawPath(path)
-        text_rect = r.adjusted(20, 16, -20, -16)
-        if not self._pix.isNull():
-            p.save()
-            p.setClipPath(path)
-            # 按未按下时的尺寸缩放一次并复用（按下时的内缩由裁剪路径处理）
-            img = self._cache.get(self._pix, full.size().toSize(), Qt.AspectRatioMode.KeepAspectRatioByExpanding)
-            p.setOpacity(0.35 if not pressed else 0.15)
-            p.drawPixmap(full.topLeft(), img)
-            p.restore()
-        fg = QColor(theme.BG) if pressed else QColor(theme.TEXT)
-        sub = QColor(theme.BG) if pressed else QColor(theme.SUBTEXT)
+            p.fillRect(r, QColor(*theme.rgba(theme.ACCENT, 46)))
+        p.restore()
+        p.setPen(QPen(QColor(theme.ACCENT) if pressed else QColor(*theme.rgba(theme.ACCENT, 95)), 2 if pressed else 1))
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        p.drawPath(path)
+        # 左上金色短线
+        p.fillRect(QRectF(r.left() + 20, r.top() + 16, 30, 2), QColor(theme.ACCENT))
+        self.paint_decor(p, r)
+
+        # 右下角箭头圈
+        go = QRectF(r.right() - 16 - 38, r.bottom() - 18 - 38, 38, 38)
+        p.setPen(QPen(QColor(theme.ACCENT), 1.5))
+        p.setBrush(QColor(theme.ACCENT) if pressed else Qt.BrushStyle.NoBrush)
+        p.drawEllipse(go)
+        c, s = go.center(), 5.0
+        p.setPen(QPen(QColor(theme.BG if pressed else theme.ACCENT), 2, Qt.PenStyle.SolidLine,
+                      Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+        chev = QPainterPath(QPointF(c.x() - s * 0.5, c.y() - s))
+        chev.lineTo(c.x() + s * 0.6, c.y())
+        chev.lineTo(c.x() - s * 0.5, c.y() + s)
+        p.drawPath(chev)
+
+        # 文字（自下而上：副标题、标题、编号）
+        text_rect = QRectF(r.left() + 20, r.top() + 16, r.width() - 20 - 16 - 38 - 12, r.height() - 16 - 18)
         align = Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignBottom | Qt.TextFlag.TextWordWrap
-        title_rect = QRectF(text_rect)
+        bottom = text_rect.bottom()
         if self._subtitle:
             fs = QFont(self.font())
-            fs.setPixelSize(theme.FONT_SMALL + 1)
-            sub_h = QFontMetrics(fs).boundingRect(text_rect.toRect(), int(align), self._subtitle).height()
-            sub_h = min(sub_h, int(text_rect.height() / 2))
+            fs.setPixelSize(theme.FONT_SMALL)
+            fm = QFontMetrics(fs)
+            sub_h = min(fm.boundingRect(text_rect.toRect(), int(align), self._subtitle).height(),
+                        int(text_rect.height() / 3))
             p.setFont(fs)
-            p.setPen(sub)
+            p.setPen(QColor(theme.SUBTEXT))
+            sub_rect = QRectF(text_rect.left(), bottom - sub_h, text_rect.width(), sub_h)
             p.save()
-            p.setClipRect(QRectF(text_rect.left(), text_rect.bottom() - sub_h, text_rect.width(), sub_h))
-            p.drawText(text_rect, align, self._subtitle)
+            p.setClipRect(sub_rect)
+            p.drawText(sub_rect, align, self._subtitle)
             p.restore()
-            title_rect.adjust(0, 0, 0, -(sub_h + 6))
+            bottom -= sub_h + 2
         f = QFont(self.font())
         f.setPixelSize(self._title_px)
         f.setBold(True)
+        f.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, 2)
+        fm = QFontMetrics(f)
+        title_h = fm.height()
         p.setFont(f)
-        p.setPen(fg)
-        p.drawText(title_rect, align, self._title)
+        p.setPen(QColor(theme.TEXT))
+        title = fm.elidedText(self._title, Qt.TextElideMode.ElideRight, int(text_rect.width()))
+        p.drawText(QRectF(text_rect.left(), bottom - title_h, text_rect.width(), title_h),
+                   Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, title)
+        bottom -= title_h
+        if self._code:
+            fc = theme.num_font(13)
+            fc.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, 3)
+            p.setFont(fc)
+            p.setPen(QColor(theme.ACCENT))
+            ch = QFontMetrics(fc).height()
+            p.drawText(QRectF(text_rect.left(), bottom - ch, text_rect.width(), ch),
+                       Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, self._code)
         p.end()
 
 
@@ -194,8 +281,8 @@ class HomeButton(QAbstractButton):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         r = QRectF(self.rect()).adjusted(3, 3, -3, -3)
-        p.setBrush(QColor(theme.ACCENT) if self.isDown() else QColor(theme.CARD))
-        p.setPen(QPen(QColor(theme.ACCENT), 2))
+        p.setBrush(QColor(theme.ACCENT) if self.isDown() else QColor(*theme.rgba(theme.BG_EDGE, 150)))
+        p.setPen(QPen(QColor(theme.ACCENT), 1.5))
         p.drawEllipse(r)
         c = r.center()
         s = r.width() * 0.22
@@ -239,7 +326,7 @@ class _ScaledCache:
 
 
 class ImageBox(QWidget):
-    """按比例显示图片；文件缺失时画占位图（标注“占位图”和说明文字）。"""
+    """按比例显示图片；文件缺失时画占位图（金色细网格 + 名称与“图片待补”）。"""
 
     MAX_SIDE = 1280
 
@@ -265,22 +352,31 @@ class ImageBox(QWidget):
         path.addRoundedRect(r, 12, 12)
         p.setClipPath(path)
         if not self._pix.isNull():
-            p.fillRect(r, QColor(theme.PANEL))
+            p.fillRect(r, QColor(*theme.rgba(theme.BG_EDGE, 110)))
             img = self._cache.get(self._pix, self.size(), Qt.AspectRatioMode.KeepAspectRatio)
             p.drawPixmap(int((r.width() - img.width()) / 2), int((r.height() - img.height()) / 2), img)
         else:
+            # 缺图占位：深红底 + 16 px 金色细网格 + 名称与“图片待补”
             g = QLinearGradient(r.topLeft(), r.bottomRight())
             g.setColorAt(0, QColor(theme.IMG_TOP))
             g.setColorAt(1, QColor(theme.IMG_BOTTOM))
             p.fillRect(r, g)
-            p.setPen(QPen(QColor(theme.CARD_BORDER), 1, Qt.PenStyle.DashLine))
-            p.drawRoundedRect(r.adjusted(6, 6, -6, -6), 10, 10)
+            p.setPen(QPen(QColor(*theme.rgba(theme.ACCENT, 22)), 1))
+            x = 16.0
+            while x < r.width():
+                p.drawLine(QPointF(x, 0), QPointF(x, r.height()))
+                x += 16
+            y = 16.0
+            while y < r.height():
+                p.drawLine(QPointF(0, y), QPointF(r.width(), y))
+                y += 16
             f = QFont(self.font())
-            f.setPixelSize(max(12, min(22, int(r.height() / 8))))
+            f.setPixelSize(max(12, min(20, int(r.height() / 9))))
+            f.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, 2)
             p.setFont(f)
-            p.setPen(QColor(theme.SUBTEXT))
+            p.setPen(QColor(*theme.rgba(theme.ACCENT, 150)))
             p.drawText(r.adjusted(12, 12, -12, -12), Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap,
-                       f"{self._text}\n【占位图】" if self._text else "【占位图】")
+                       f"{self._text}\n图片待补" if self._text else "图片待补")
         p.end()
 
 
