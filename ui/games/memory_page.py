@@ -10,7 +10,7 @@ import math
 import random
 
 from PySide6.QtCore import QElapsedTimer, QRectF, QSize, Qt, QTimer, QVariantAnimation, Signal
-from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap
+from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen, QPixmap
 from PySide6.QtWidgets import QAbstractButton, QFrame, QGridLayout, QHBoxLayout, QSizePolicy, QVBoxLayout, QWidget
 
 from .. import theme
@@ -113,17 +113,21 @@ class MemoryCard(QAbstractButton):
         p.end()
 
     def _paint_back(self, p: QPainter, r: QRectF, path: QPainterPath):
-        g = QLinearGradient(r.topLeft(), r.bottomRight())
-        g.setColorAt(0, QColor(theme.CARD).lighter(118))
-        g.setColorAt(1, QColor(theme.PANEL))
-        p.fillPath(path, QColor(theme.ACCENT) if self.isDown() else g)
-        p.setPen(QPen(QColor(theme.ACCENT_DARK), 2))
+        # 牌背：半透明深红 + 金色细描边，中间一圈“轨道”环绕五角星
+        p.fillPath(path, QColor(*theme.rgba(theme.BG_EDGE, 130)))
+        if self.isDown():
+            p.fillPath(path, QColor(*theme.rgba(theme.ACCENT, 60)))
+        p.setPen(QPen(QColor(*theme.rgba(theme.ACCENT, 140)), 1.5))
         p.drawPath(path)
         if r.width() < 40:
             return
-        inner = r.adjusted(8, 8, -8, -8)
-        p.setPen(QPen(QColor(theme.ACCENT_DARK), 1, Qt.PenStyle.DashLine))
-        p.drawRoundedRect(inner, 8, 8)
+        c0 = r.center()
+        orbit = min(r.width(), r.height()) * 0.30
+        p.setPen(QPen(QColor(*theme.rgba(theme.ACCENT, 90)), 1))
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        p.drawEllipse(c0, orbit, orbit)
+        p.setPen(QPen(QColor(*theme.rgba(theme.ACCENT, 60)), 1))
+        p.drawEllipse(c0, orbit * 1.35, orbit * 0.55)
         # 中间一颗五角星
         c = r.center()
         rad = min(r.width(), r.height()) * 0.18
@@ -166,10 +170,7 @@ class MemoryCard(QAbstractButton):
         self._border(p, path)
 
     def _paint_name(self, p: QPainter, r: QRectF, path: QPainterPath):
-        g = QLinearGradient(r.topLeft(), r.bottomLeft())
-        g.setColorAt(0, QColor(theme.PANEL))
-        g.setColorAt(1, QColor(theme.CARD))
-        p.fillPath(path, g)
+        p.fillPath(path, QColor(*theme.rgba(theme.BG_EDGE, 130)))
         if r.width() > 60:
             name_box = QRectF(r.left() + 6, r.top(), r.width() - 12, r.height() * (0.5 if self.matched else 0.62))
             self._text(p, name_box, self.person.get("name", ""), 34, theme.ACCENT, True, Qt.AlignmentFlag.AlignBottom)
@@ -184,7 +185,8 @@ class MemoryCard(QAbstractButton):
 
     def _border(self, p: QPainter, path: QPainterPath):
         p.setBrush(Qt.BrushStyle.NoBrush)
-        p.setPen(QPen(QColor(theme.ACCENT if self.matched else theme.CARD_BORDER), 4 if self.matched else 2))
+        p.setPen(QPen(QColor(theme.ACCENT) if self.matched else QColor(*theme.rgba(theme.ACCENT, 140)),
+                      3 if self.matched else 1.5))
         p.drawPath(path)
 
     @staticmethod
@@ -305,7 +307,7 @@ class MemoryGamePage(Page):
         root.setContentsMargins(0, 0, 0, theme.MARGIN)
         root.setSpacing(8)
         root.addWidget(header(text(cfg.get("title"), "科学家猜猜乐"),
-                              text(cfg.get("subtitle"), "翻开两张卡片，把照片和名字配成一对")))
+                              text(cfg.get("subtitle"), "翻开两张卡片，把照片和名字配成一对"), kicker="06-1 / MEMORY"))
         root.addLayout(body, 1)
 
         self.overlay = _ResultOverlay(self.board)

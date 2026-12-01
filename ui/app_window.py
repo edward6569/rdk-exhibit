@@ -8,6 +8,7 @@ import importlib
 import logging
 
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QPainter
 from PySide6.QtWidgets import QApplication, QDialog, QStackedWidget, QVBoxLayout, QWidget
 
 from modules.audio import AudioRouter, Player
@@ -193,6 +194,12 @@ class AppWindow(QWidget):
         dlg.move(self.mapToGlobal(self.rect().center()) - dlg.rect().center())
         if dlg.exec() == QDialog.DialogCode.Accepted:
             self.go("admin")
+
+    def paintEvent(self, _):  # noqa: N802
+        # 整屏星河背景：缓存好的整张贴图，页面本身透明
+        p = QPainter(self)
+        p.drawPixmap(0, 0, theme.backdrop(self.width(), self.height()))
+        p.end()
 
     def resizeEvent(self, ev):  # noqa: N802
         super().resizeEvent(ev)

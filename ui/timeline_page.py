@@ -2,20 +2,20 @@
 from __future__ import annotations
 
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QColor, QFont, QFontMetrics, QLinearGradient, QPainter, QPainterPath, QPen
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (QAbstractButton, QFrame, QHBoxLayout, QPushButton, QScrollArea, QScroller,
                                QSizePolicy, QStackedWidget, QVBoxLayout, QWidget)
 
 from modules.touch import enable_kinetic_scroll
 
 from . import theme
-from .widgets import ImageBox, NarrationButton, Page, header, label
+from .widgets import ImageBox, NarrationButton, Page, header, label, paint_card
 
 CARD_W = 340        # 节点卡片宽度：约 2.8 张可见，提示可滑动
 AXIS_H = 44         # 卡片上方时间轴区域高度
 AXIS_Y = 22         # 时间轴线在条带中的 y
 DRAG_SLOP = 40      # 按下到抬起移动超过此像素视为拖动（需大于 QScroller 的拖动阈值，避免轻点无反应）
-FONT_YEAR = 40
+FONT_YEAR = 46  # Barlow Condensed 窄体，字号放大后宽度与原来相当
 FONT_CARD_TITLE = 24
 FONT_CARD_SUMMARY = 17
 FONT_DETAIL_BODY = 20
@@ -82,7 +82,8 @@ class NodeCard(QAbstractButton):
         lay = QVBoxLayout(self)
         lay.setContentsMargins(18, AXIS_H + 14, 18, 16)
         lay.setSpacing(8)
-        year = _px(label(_s(node.get("year")), "h2", wrap=False), FONT_YEAR, theme.ACCENT, bold=True)
+        year = label(_s(node.get("year")), "h2", wrap=False)
+        year.setStyleSheet(f"{theme.num_css(FONT_YEAR)} color: {theme.ACCENT}; letter-spacing: 1px;")
         title_text = _s(node.get("title"))
         self.image = ImageBox(_asset(services, node.get("image")), title_text)
         self.image.setMinimumSize(120, 80)
@@ -122,28 +123,20 @@ class NodeCard(QAbstractButton):
         pressed = self.isDown()
         cx = self.width() / 2
         # 轴上圆点 + 连接短线
-        p.setPen(QPen(QColor(theme.ACCENT), 3))
+        p.setPen(QPen(QColor(*theme.rgba(theme.ACCENT, 160)), 1.5))
         p.drawLine(QPointF(cx, AXIS_Y), QPointF(cx, AXIS_H + 4))
-        p.setBrush(QColor(theme.ACCENT) if not pressed else QColor(theme.TEXT))
-        p.setPen(QPen(QColor(theme.BG), 3))
-        p.drawEllipse(QPointF(cx, AXIS_Y), 11, 11)
+        # 轴上节点：外圈细环 + 实心金点
+        p.setBrush(QColor(*theme.rgba(theme.ACCENT, 40)))
+        p.setPen(QPen(QColor(*theme.rgba(theme.ACCENT, 150)), 1))
+        p.drawEllipse(QPointF(cx, AXIS_Y), 13, 13)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(QColor(theme.TEXT) if pressed else QColor(theme.ACCENT))
+        p.drawEllipse(QPointF(cx, AXIS_Y), 6, 6)
         # 卡片
         r = QRectF(2, AXIS_H + 2, self.width() - 4, self.height() - AXIS_H - 4)
-        if pressed:
-            r = r.adjusted(4, 4, -4, -4)
         path = QPainterPath()
         path.addRoundedRect(r, theme.RADIUS, theme.RADIUS)
-        g = QLinearGradient(r.topLeft(), r.bottomRight())
-        if pressed:
-            g.setColorAt(0, QColor(theme.ACCENT_DARK))
-            g.setColorAt(1, QColor(theme.CARD))
-        else:
-            g.setColorAt(0, QColor(theme.CARD).lighter(115))
-            g.setColorAt(1, QColor(theme.CARD))
-        p.fillPath(path, g)
-        p.setPen(QPen(QColor(theme.ACCENT if pressed else theme.CARD_BORDER), 2))
-        p.setBrush(Qt.BrushStyle.NoBrush)
-        p.drawPath(path)
+        paint_card(p, path, pressed)
         p.end()
 
 
@@ -153,7 +146,7 @@ class Strip(QWidget):
     def paintEvent(self, _):  # noqa: N802
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        p.setPen(QPen(QColor(theme.CARD_BORDER), 4, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+        p.setPen(QPen(QColor(*theme.rgba(theme.ACCENT, 110)), 1.5, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
         p.drawLine(QPointF(8, AXIS_Y), QPointF(self.width() - 8, AXIS_Y))
         # 末端箭头，表示时间方向
         x = self.width() - 8
@@ -179,7 +172,7 @@ class TimelinePage(Page):
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 8, 0, theme.MARGIN)
         root.setSpacing(4)
-        root.addWidget(header(_s(data.get("title")) or "时间线", _s(data.get("subtitle"))))
+        root.addWidget(header(_s(data.get("title")) or "时间线", _s(data.get("subtitle")), kicker="01 / TIMELINE"))
 
         self.stack = QStackedWidget()
         root.addWidget(self.stack, 1)

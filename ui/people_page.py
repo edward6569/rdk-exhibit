@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (QAbstractButton, QGridLayout, QHBoxLayout, QLabel
 from modules.touch import enable_kinetic_scroll
 
 from . import theme
-from .widgets import ImageBox, NarrationButton, Page, header, label
+from .widgets import ImageBox, NarrationButton, Page, header, label, paint_card
 
 CARD_MIN_W = 140
 CARD_H = 200
@@ -68,6 +68,53 @@ class Badge(QLabel):
         self.adjustSize()
 
 
+class Seal(QWidget):
+    """姓名印章：方形朱红底 + 金色边框，四字从右列往左列竖读（三字名加“印”，两字名加“之印”）。"""
+
+    SIDE = 56
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._chars = ""
+        self.setFixedSize(self.SIDE, self.SIDE)
+        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+
+    def set_name(self, name: str):
+        name = (name or "").strip()
+        if len(name) == 2:
+            name += "之印"
+        elif len(name) == 3:
+            name += "印"
+        self._chars = name if len(name) == 4 else ""
+        self.setVisible(bool(self._chars))
+        self.update()
+
+    def paintEvent(self, _):  # noqa: N802
+        if not self._chars:
+            return
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        r = QRectF(self.rect()).adjusted(1, 1, -1, -1)
+        p.setBrush(QColor(theme.BG_CENTER))
+        p.setPen(QPen(QColor(theme.ACCENT), 2))
+        p.drawRoundedRect(r, 4, 4)
+        p.setPen(QPen(QColor(*theme.rgba(theme.ACCENT, 120)), 1))
+        p.drawRoundedRect(r.adjusted(4, 4, -4, -4), 2, 2)
+        f = QFont(self.font())
+        f.setPixelSize(19)
+        f.setBold(True)
+        p.setFont(f)
+        p.setPen(QColor(theme.ACCENT))
+        inner = r.adjusted(6, 6, -6, -6)
+        cw, ch = inner.width() / 2, inner.height() / 2
+        # 第 1、2 字在右列，第 3、4 字在左列
+        for i, c in enumerate(self._chars):
+            col = 1 - i // 2
+            row = i % 2
+            p.drawText(QRectF(inner.left() + col * cw, inner.top() + row * ch, cw, ch), Qt.AlignmentFlag.AlignCenter, c)
+        p.end()
+
+
 class PersonCard(QAbstractButton):
     """肖像卡片：上方 ImageBox，下方姓名；按下时变金色。"""
 
@@ -105,14 +152,13 @@ class PersonCard(QAbstractButton):
         r = QRectF(self.rect()).adjusted(1, 1, -1, -1)
         path = QPainterPath()
         path.addRoundedRect(r, theme.RADIUS, theme.RADIUS)
-        p.fillPath(path, QColor(theme.ACCENT if down else theme.CARD))
-        p.setPen(QPen(QColor(theme.ACCENT if down else theme.CARD_BORDER), 2))
-        p.drawPath(path)
+        paint_card(p, path, down)
         f = QFont(self.font())
         f.setPixelSize(NAME_PX)
         f.setBold(True)
+        f.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, 2)
         p.setFont(f)
-        p.setPen(QColor(theme.BG if down else theme.TEXT))
+        p.setPen(QColor(theme.TEXT))
         name_rect = QRectF(r.left() + 6, r.bottom() - self.NAME_H, r.width() - 12, self.NAME_H)
         text = QFontMetrics(f).elidedText(self._name, Qt.TextElideMode.ElideRight, int(name_rect.width()))
         p.drawText(name_rect, Qt.AlignmentFlag.AlignCenter, text)
@@ -183,7 +229,7 @@ class PeoplePage(Page):
         lay = QVBoxLayout(w)
         lay.setContentsMargins(0, 8, 0, 0)
         lay.setSpacing(8)
-        head = header(_s(self.data.get("title")) or "人物", _s(self.data.get("subtitle")))
+        head = header(_s(self.data.get("title")) or "人物", _s(self.data.get("subtitle")), kicker="03 / PEOPLE")
         # 副标题可能较长：允许换行并可压缩，避免撑大窗口最小宽度
         for lb in head.findChildren(QLabel):
             if lb.objectName() == "subtitle":
@@ -275,16 +321,19 @@ class PeoplePage(Page):
         right.setSpacing(10)
 
         name_row = QHBoxLayout()
+        name_row.setContentsMargins(0, 0, theme.SAFE - theme.MARGIN, 0)  # 右上角留给音量按钮
         name_row.setSpacing(14)
         self.d_name = label("", "title", wrap=False)
         self.d_name.setStyleSheet(f"QLabel {{ font-size: {theme.FONT_TITLE + 8}px; }}")
         self.d_name.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+        self.d_seal = Seal()
+        name_row.addWidget(self.d_seal, 0, Qt.AlignmentFlag.AlignVCenter)
         name_row.addWidget(self.d_name, 0, Qt.AlignmentFlag.AlignVCenter)
         self.d_badge = Badge(px=17)
         name_row.addWidget(self.d_badge, 0, Qt.AlignmentFlag.AlignVCenter)
         name_row.addStretch(1)
         self.d_pos = label("", "muted", wrap=False)
-        self.d_pos.setStyleSheet(f"QLabel {{ font-size: {theme.FONT_BODY}px; }}")
+        self.d_pos.setStyleSheet(f"QLabel {{ {theme.num_css(20, 1)} color: {theme.ACCENT}; }}")
         name_row.addWidget(self.d_pos, 0, Qt.AlignmentFlag.AlignVCenter)
         right.addLayout(name_row)
 
@@ -344,6 +393,7 @@ class PeoplePage(Page):
         p = self.people[idx]
         name = _s(p.get("name"))
         self.d_name.setText(name)
+        self.d_seal.set_name(name)
         self.d_badge.setVisible(_flag(p.get("posthumous")))
         self.d_pos.setText(f"{idx + 1} / {len(self.people)}")
         meta = "　·　".join(x for x in (_s(p.get("years")), _s(p.get("field"))) if x)

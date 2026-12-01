@@ -11,7 +11,7 @@ from .paths import external_root, resource_path
 log = logging.getLogger(__name__)
 
 # 内置字体缺失时依次尝试的系统字体
-FALLBACK_FAMILIES = ["Noto Sans CJK SC", "Source Han Sans SC", "WenQuanYi Micro Hei", "Microsoft YaHei"]
+FALLBACK_FAMILIES = ["Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", "WenQuanYi Micro Hei", "Microsoft YaHei"]
 
 
 def load_fonts(app: QApplication, point_size: int = 14) -> str:
@@ -25,7 +25,10 @@ def load_fonts(app: QApplication, point_size: int = 14) -> str:
                 if fid >= 0:
                     families += QFontDatabase.applicationFontFamilies(fid)
     available = set(QFontDatabase.families())
-    chosen = next((f for f in families + FALLBACK_FAMILIES if f in available), None)
+    # 界面字体只从含简体中文的字体里选（assets/fonts 里的 Barlow Condensed 只用于数字与英文编号）
+    cjk = [f for f in families
+           if QFontDatabase.WritingSystem.SimplifiedChinese in QFontDatabase.writingSystems(f)]
+    chosen = next((f for f in cjk + FALLBACK_FAMILIES if f in available), None)
     if chosen:
         app.setFont(QFont(chosen, point_size))
         log.info("界面字体：%s", chosen)

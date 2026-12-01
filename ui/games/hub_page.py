@@ -18,6 +18,9 @@ IMAGES = {"game_memory": "images/people/p18.jpg", "game_year": "images/timeline/
           "game_puzzle": "images/timeline/dfh1.jpg"}
 
 
+CODES = {"game_memory": "06-1 / MEMORY", "game_year": "06-2 / YEAR", "game_puzzle": "06-3 / PUZZLE"}
+
+
 class GamesHubPage(Page):
     name = "games"
 
@@ -33,7 +36,7 @@ class GamesHubPage(Page):
         for g in games:
             gid = g["id"]
             card = PressableCard(text(g.get("title")), text(g.get("subtitle")), services.content.asset(IMAGES[gid]),
-                                 QSize(280, 300), title_px=theme.FONT_TITLE)
+                                 QSize(280, 300), title_px=theme.FONT_TITLE, code=CODES.get(gid, ""))
             card.clicked.connect(lambda _=False, gid=gid: self.s.nav(gid))
             row.addWidget(card)
             self.cards[gid] = card
@@ -41,7 +44,7 @@ class GamesHubPage(Page):
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, theme.MARGIN)
         root.setSpacing(8)
-        root.addWidget(header(text(hub.get("title"), "趣味互动"), text(hub.get("subtitle"), "边玩边认识两弹一星")))
+        root.addWidget(header(text(hub.get("title"), "趣味互动"), text(hub.get("subtitle"), "边玩边认识两弹一星"), kicker="06 / GAMES"))
         body = QVBoxLayout()
         body.setContentsMargins(theme.MARGIN, 0, theme.MARGIN, 0)
         body.addLayout(row, 1)

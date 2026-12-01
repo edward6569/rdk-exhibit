@@ -106,7 +106,7 @@ class PuzzleBoard(QWidget):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         br = self.board_rect()
-        p.fillRect(br, QColor(theme.PANEL))
+        p.fillRect(br, QColor(*theme.rgba(theme.BG_EDGE, 130)))
         if self.src.isNull():
             p.setPen(QColor(theme.MUTED))
             p.drawText(br, Qt.AlignmentFlag.AlignCenter, "图片缺失")
@@ -196,7 +196,7 @@ class PuzzleGamePage(Page):
         root.setContentsMargins(0, 0, 0, theme.MARGIN)
         root.setSpacing(8)
         root.addWidget(header(text(cfg.get("title"), "拼大国重器"),
-                              text(cfg.get("subtitle"), "先点一块，再点另一块，两块交换位置")))
+                              text(cfg.get("subtitle"), "先点一块，再点另一块，两块交换位置"), kicker="06-3 / PUZZLE"))
         root.addLayout(body, 1)
 
     def _load_items(self, cfg: dict) -> list[dict]:
