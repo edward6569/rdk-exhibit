@@ -1,6 +1,6 @@
 """首页：左侧 2×2 四个展览入口，右侧竖长 AI 对讲入口。文字来自 data/home.json。
 
-顶部 72 px 标题栏 + 8 px 间距，卡片从 y=80 开始，不与右上角 72×72 的隐藏管理员热区重叠。
+顶部 72 px 标题栏 + 8 px 间距，卡片从 y=80 开始，不与右上角 72×72 的隐藏管理员热区及其左侧的音量按钮重叠。
 """
 from __future__ import annotations
 
@@ -49,7 +49,7 @@ class HomePage(Page):
 
         head_w = QWidget()
         head = QHBoxLayout(head_w)
-        head.setContentsMargins(0, 0, theme.SAFE, 0)  # 右侧留给隐藏管理员热区
+        head.setContentsMargins(0, 0, theme.SAFE * 2, 0)  # 右侧留给音量按钮 + 隐藏管理员热区
         head.setSpacing(12)
         head.addWidget(label(_s(data.get("title"), DEFAULT["title"]), "title", wrap=False), 0, Qt.AlignmentFlag.AlignVCenter)
         sub = _s(data.get("subtitle"))
