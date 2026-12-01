@@ -23,11 +23,14 @@ class Player(QObject):
     started = Signal()
     finished = Signal()
     failed = Signal(str)
+    volumeChanged = Signal(float, bool)  # (音量 0–1, 是否静音)
 
     def __init__(self, router: AudioRouter, cfg: dict, parent=None):
         super().__init__(parent)
         self._router = router
-        self._volume = float(cfg["audio"].get("volume", 0.8))
+        # 音量只在内存里调整，不写回配置：重启后恢复 config 中的默认值
+        self._volume = max(0.0, min(1.0, float(cfg["audio"].get("volume", 0.8))))
+        self._muted = False
         self._mp = QMediaPlayer(self)
         self._mp.mediaStatusChanged.connect(self._on_status)
         self._mp.errorOccurred.connect(self._on_error)
@@ -41,10 +44,33 @@ class Player(QObject):
     def is_playing(self) -> bool:
         return self._active
 
+    def volume(self) -> float:
+        return self._volume
+
+    def is_muted(self) -> bool:
+        return self._muted
+
+    def effective_volume(self) -> float:
+        return 0.0 if self._muted else self._volume
+
     def set_volume(self, v: float):
-        self._volume = max(0.0, min(1.0, v))
+        v = round(max(0.0, min(1.0, v)), 2)
+        if v == self._volume:
+            return
+        self._volume = v
+        self._apply()
+
+    def set_muted(self, muted: bool):
+        if muted == self._muted:
+            return
+        self._muted = muted
+        self._apply()
+
+    def _apply(self):
+        # Qt 后端正在播放时立即生效；ALSA 回退在下一次播放时生效
         if self._out is not None:
-            self._out.setVolume(self._volume)
+            self._out.setVolume(self.effective_volume())
+        self.volumeChanged.emit(self._volume, self._muted)
 
     def play(self, path: str) -> bool:
         self.stop()
@@ -53,7 +79,7 @@ class Player(QObject):
             if self._out is not None:
                 self._out.deleteLater()
             self._out = QAudioOutput(route.qt_device, self)
-            self._out.setVolume(self._volume)
+            self._out.setVolume(self.effective_volume())
             self._mp.setAudioOutput(self._out)
             self._mp.setSource(QUrl.fromLocalFile(path))
             self._active = True
@@ -65,7 +91,7 @@ class Player(QObject):
                 self.failed.emit("ALSA 回退播放只支持 WAV")
                 return False
             try:
-                src = self._scaled_wav(path) if self._volume < 0.999 else path
+                src = self._scaled_wav(path) if self.effective_volume() < 0.999 else path
                 self._proc = subprocess.Popen(["aplay", "-q", "-D", route.alsa_plug, src],
                                               stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
             except (OSError, wave.Error, EOFError) as e:
@@ -87,7 +113,7 @@ class Player(QObject):
         out = str(runtime_dir() / "play-scaled.wav")
         with wave.open(out, "wb") as w:
             w.setparams(params)
-            w.writeframes(audioop.mul(frames, params.sampwidth, self._volume))
+            w.writeframes(audioop.mul(frames, params.sampwidth, self.effective_volume()))
         return out
 
     def stop(self):
