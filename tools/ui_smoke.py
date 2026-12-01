@@ -3,16 +3,23 @@
 在项目根目录运行：
   QT_QPA_PLATFORM=offscreen python tools/ui_smoke.py /tmp/shots
 退出码 0 = 全部检查通过。
+
+AI 对讲页只测界面加载与布局（未配置时的禁用状态 + 模拟供应商下的就绪状态）；
+完整问答流程见 tools/ai_smoke.py。
 """
 from __future__ import annotations
 
 import os
 import sys
+import tempfile
 import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+# 隔离外部目录：不读板上 /opt/rdk-exhibit 的 ai.json（含密钥）和每日计数，AI 页先按“未配置”进入
+os.environ["EXHIBIT_HOME"] = tempfile.mkdtemp(prefix="uitest-home-")
+os.environ.pop("EXHIBIT_AI_MOCK", None)
 
 from PySide6.QtCore import QElapsedTimer  # noqa: E402
 from PySide6.QtWidgets import QApplication, QWidget  # noqa: E402
@@ -117,10 +124,28 @@ def main(out_dir: str) -> int:
     win.go("history")
     check(hp.btn.isEnabled(), "再次进入历史回顾，按钮可用")
 
-    # 未实现页面（AI）应显示占位页
+    # AI 对讲页：未配置 → 禁用提示；模拟供应商 → 就绪
+    from ui.ai_page import DISABLED, MSG, READY, AiPage
+
     win.go("ai")
-    shot("11_ai_placeholder")
+    ap = win.pages["ai"]
+    check(isinstance(ap, AiPage), "ai: 页面加载成功（非占位页）")
+    check(ap.state == DISABLED and ap.status.text() == MSG["disabled"], "ai: 未配置时显示“暂未开放”")
+    check(not ap.btn.isEnabled(), "ai: 未配置时按钮不可用")
+    check(win.home_btn.isVisible(), "11_ai_disabled: 返回主页按钮可见")
+    shot("11_ai_disabled")
     win.go_home()
+
+    os.environ["EXHIBIT_AI_MOCK"] = "1"
+    win.go("ai")
+    check(ap.state == READY and ap.status.text() == MSG["ready"], "ai: 模拟供应商下进入就绪状态")
+    check(ap.btn.isEnabled(), "ai: 就绪时按钮可用")
+    check(ap.tick.isActive(), "ai: 计时器运行")
+    check(win.home_btn.isVisible(), "12_ai_ready: 返回主页按钮可见")
+    check(win.home_btn.width() >= 64 and win.home_btn.height() >= 64, "12_ai_ready: 返回按钮 ≥64×64")
+    shot("12_ai_ready")
+    win.go_home()
+    check(not ap.tick.isActive() and ap.state == DISABLED, "ai: 返回首页后计时器停止")
     check(win.current == "home", "返回首页")
     win.shutdown()
     print(f"\n截图目录：{out}")
