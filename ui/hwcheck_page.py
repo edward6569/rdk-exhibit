@@ -16,6 +16,7 @@ from modules.paths import runtime_dir
 from modules.touch import TouchTestCanvas, enable_kinetic_scroll
 
 from . import theme
+from .volume import VolumeControl
 
 log = logging.getLogger(__name__)
 
@@ -59,6 +60,12 @@ class HwCheckPage(QWidget):
         top.addSpacing(70)  # 左上角留给“返回主页”按钮的安全区
         top.addWidget(title)
         top.addStretch()
+        vol_lb = QLabel("音量")
+        vol_lb.setStyleSheet(f"font-size: 14pt; color: {theme.SUBTEXT};")
+        self.volume = VolumeControl(self._player, compact=True)
+        top.addWidget(vol_lb)
+        top.addWidget(self.volume)
+        top.addSpacing(16)
         top.addWidget(self.btn_exit)
 
         self.info = QPlainTextEdit(readOnly=True)

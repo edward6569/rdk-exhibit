@@ -78,10 +78,10 @@ class _ElidedLabel(QLabel):
 
 
 def header(title: str, subtitle: str = "") -> QWidget:
-    """页面标题栏：左侧预留 SAFE 宽度给返回主页按钮。"""
+    """页面标题栏：左侧预留 SAFE 宽度给返回主页按钮，右侧预留 SAFE 宽度给音量按钮。"""
     w = QWidget()
     lay = QHBoxLayout(w)
-    lay.setContentsMargins(theme.SAFE, 0, theme.MARGIN, 0)
+    lay.setContentsMargins(theme.SAFE, 0, theme.SAFE, 0)
     lay.setSpacing(12)
     t = _ElidedLabel(title, "title")
     # 标题按自然宽度占位（最多 560），只有超长时才省略；用样式表里的标题字号计算宽度

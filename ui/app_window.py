@@ -1,4 +1,4 @@
-"""主窗口：页面栈 + 返回主页悬浮按钮 + 无操作超时 + 管理员入口。
+"""主窗口：页面栈 + 返回主页 / 音量悬浮按钮 + 无操作超时 + 管理员入口。
 
 页面按名称懒加载（ui/<name>_page.py 中的类）；某个页面模块缺失或出错时显示“暂未开放”，不影响其它页面。
 """
@@ -17,6 +17,7 @@ from modules.kiosk import HiddenHotspot, IdleWatcher
 from . import theme
 from .admin import PinDialog
 from .hwcheck_page import HwCheckPage
+from .volume import VolumeButton, VolumePanel
 from .widgets import HomeButton, Page, Services, label
 
 log = logging.getLogger(__name__)
@@ -87,6 +88,10 @@ class AppWindow(QWidget):
         self.home_btn.clicked.connect(self.go_home)
         self.hotspot = HiddenHotspot(self, int(k.get("admin_taps", 5)), float(k.get("admin_tap_window_seconds", 3)))
         self.hotspot.triggered.connect(self._admin)
+        self.vol_btn = VolumeButton(self.s.player, self)
+        self.vol_btn.clicked.connect(self._toggle_volume)
+        self.vol_panel = VolumePanel(self.s.player, self)
+        self.vol_panel.closed.connect(lambda: self.vol_btn.setChecked(False))
         self.idle = IdleWatcher(int(k.get("idle_timeout_seconds", 90)), self)
         self.idle.timeout.connect(self._on_idle)
         self.s.idle = self.idle
@@ -121,6 +126,7 @@ class AppWindow(QWidget):
                 old.on_leave()
             except Exception:  # noqa: BLE001
                 log.exception("页面 %s on_leave 出错", self.current)
+        self.vol_panel.close_panel()
         self.s.player.stop()
         page = self._page(name)
         self.stack.setCurrentWidget(page)
@@ -132,8 +138,8 @@ class AppWindow(QWidget):
         is_home = name == "home"
         self.home_btn.setVisible(not is_home)
         self.hotspot.setVisible(is_home)
-        self.home_btn.raise_()
-        self.hotspot.raise_()
+        self.vol_btn.setVisible(name != "admin")  # 管理页右上角是“退出程序”，音量在页面内调
+        self._place_overlays()
         if is_home:
             self.idle.stop()
         else:
@@ -144,9 +150,32 @@ class AppWindow(QWidget):
         self.go("home")
 
     def _on_idle(self):
+        self.vol_panel.close_panel()
         if self.current != "home":  # 管理页也超时返回，避免观众接触到退出/自检功能
             log.info("无操作超时，返回首页")
             self.go_home()
+
+    # ---- 音量 ----
+    def _place_overlays(self):
+        w = self.width()
+        # 首页右上角是隐藏的管理员热区，音量按钮放在它左边；其它页面贴右上角（与左上角返回按钮对称）
+        x = w - self.hotspot.width() - 8 - self.vol_btn.width() if self.current == "home" else w - 8 - self.vol_btn.width()
+        self.vol_btn.move(x, 8)
+        self.home_btn.raise_()
+        self.hotspot.raise_()
+        self.vol_btn.raise_()
+        if self.vol_panel.isVisible():
+            self.vol_panel.scrim.setGeometry(self.rect())
+            self.vol_panel.scrim.raise_()
+            self.vol_panel.raise_()
+
+    def _toggle_volume(self):
+        if self.vol_panel.isVisible():
+            self.vol_panel.close_panel()
+            return
+        self.vol_btn.setChecked(True)
+        self.vol_panel.open_at(self.vol_btn.x() + self.vol_btn.width(), self.vol_btn.y() + self.vol_btn.height() + 8)
+        self.vol_btn.raise_()  # 面板打开时再点一次按钮可收起
 
     def _admin(self):
         dlg = PinDialog(self.s.cfg, self)
@@ -157,8 +186,7 @@ class AppWindow(QWidget):
     def resizeEvent(self, ev):  # noqa: N802
         super().resizeEvent(ev)
         self.hotspot.move(self.width() - self.hotspot.width(), 0)
-        self.home_btn.raise_()
-        self.hotspot.raise_()
+        self._place_overlays()
 
     def shutdown(self):
         page = self.pages.get(self.current)

@@ -89,6 +89,41 @@ def main(out_dir: str) -> int:
 
     shot("01_home")
     check(win.home_btn.isHidden(), "首页不显示返回按钮")
+
+    # 音量：按钮不与管理员热区重叠；面板 − / + / 静音；不写回配置
+    player = win.s.player
+    vb, hs = win.vol_btn, win.hotspot
+    check(vb.isVisible() and vb.width() >= 64, "首页音量按钮可见且 ≥64×64")
+    check(not vb.geometry().intersects(hs.geometry()), "首页音量按钮不与管理员热区重叠")
+    check(abs(player.volume() - float(cfg["audio"]["volume"])) < 1e-6, "初始音量取自配置默认值")
+    vb.click()
+    pump(app, 0.1)
+    check(win.vol_panel.isVisible(), "点击音量按钮弹出面板")
+    ctl = win.vol_panel.control
+    ctl.plus.click()
+    ctl.plus.click()
+    ctl.plus.click()
+    check(abs(player.volume() - 1.0) < 1e-6 and not ctl.plus.isEnabled(), "+ 到 100% 后不能再加")
+    ctl.minus.click()
+    check(ctl.value.text() == "90%", f"− 后显示 90%（实际 {ctl.value.text()}）")
+    ctl.mute.click()
+    check(player.is_muted() and player.effective_volume() == 0 and ctl.value.text() == "静音", "静音生效")
+    shot("01b_volume_muted")
+    ctl.plus.click()
+    check(not player.is_muted() and abs(player.volume() - 0.9) < 1e-6, "静音时按 + 先取消静音")
+    shot("01a_volume_panel")
+    win.vol_panel.scrim.pressed.emit()
+    check(not win.vol_panel.isVisible() and not vb.isChecked(), "点面板外关闭面板")
+    vb.click()
+    win.go("timeline")
+    check(not win.vol_panel.isVisible(), "切换页面时面板自动收起")
+    check(vb.isVisible() and vb.x() + vb.width() <= win.width() - 8, "内页音量按钮在右上角")
+    hdr_title = [w for w in win.pages["timeline"].findChildren(QWidget) if w.objectName() == "title"]
+    check(all(not w.geometry().translated(w.mapTo(win, w.rect().topLeft()) - w.geometry().topLeft()).intersects(vb.geometry())
+              for w in hdr_title if w.isVisible()), "内页标题不被音量按钮遮挡")
+    player.set_volume(0.8)
+    check(load_app_config()["audio"]["volume"] == cfg["audio"]["volume"], "音量不写回配置")
+    win.go_home()
     for name, kw, label in [("timeline", {}, "02_timeline"), ("timeline", {"index": 1}, "03_timeline_detail"),
                             ("exhibits", {}, "04_exhibits"), ("exhibits", {"index": 0}, "05_exhibit_detail"),
                             ("people", {}, "06_people"), ("people", {"index": 16}, "07_person_detail"),
@@ -146,6 +181,16 @@ def main(out_dir: str) -> int:
     shot("12_ai_ready")
     win.go_home()
     check(not ap.tick.isActive() and ap.state == DISABLED, "ai: 返回首页后计时器停止")
+
+    # 管理页：隐藏悬浮音量按钮（右上角是退出），页内有音量条且与面板同步
+    win.go("admin")
+    adm = win.pages["admin"]
+    check(win.vol_btn.isHidden(), "管理页不显示悬浮音量按钮")
+    adm.hw.volume.minus.click()
+    check(abs(win.s.player.volume() - 0.7) < 1e-6 and adm.hw.volume.value.text() == "70%", "管理页音量 − 生效")
+    check(win.vol_panel.control.value.text() == "70%", "管理页与观众面板音量同步")
+    shot("13_admin_volume")
+    win.go_home()
     check(win.current == "home", "返回首页")
     win.shutdown()
     print(f"\n截图目录：{out}")
