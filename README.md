@@ -134,6 +134,37 @@ sudo systemctl restart rdk-exhibit         # 重启程序（替换内容后）
 sudo sh uninstall-kiosk.sh                 # 恢复为普通桌面
 ```
 
+升级已安装的板子（只换可执行文件；配置、展览文字和解说音频都在 `/opt/rdk-exhibit/` 外部目录，不受影响）：
+
+```bash
+# 1. 先备份现有版本
+B=/opt/rdk-exhibit-backup-$(date +%Y%m%d-%H%M%S)
+sudo mkdir -p "$B" && sudo cp -a /opt/rdk-exhibit/rdk-exhibit /opt/rdk-exhibit/bin /opt/rdk-exhibit/config /opt/rdk-exhibit/data "$B"/
+# 2. 把新的 dist/rdk-exhibit 拷到板子 /tmp 后安装并重启
+sha256sum /tmp/rdk-exhibit                  # 与打包机上的哈希核对
+sudo install -m 755 /tmp/rdk-exhibit /opt/rdk-exhibit/rdk-exhibit
+sudo systemctl restart rdk-exhibit
+systemctl is-active rdk-exhibit             # 应为 active
+```
+
+回滚：`sudo install -m 755 "$B/rdk-exhibit" /opt/rdk-exhibit/rdk-exhibit && sudo systemctl restart rdk-exhibit`。
+
+> 可执行文件约 63 MB，请直接从打包机拷到板子，不要经慢速跳板中转。通过 Windows 跳板机 SSH 到板子时，跳板的 shell 是 cmd，嵌套命令里的 `$` 和引号容易被改写，建议把要执行的命令写成脚本，`scp` 到板子 `/tmp` 后用 `bash` 执行。
+
+### 板载声卡音量（ES8326）
+
+外接音箱插在板子的耳机口（板载 ES8326 声卡）时，系统混音器默认把 `DAC` 和耳机输出 `HPL` 各设在 −20 dB，两级叠加后声音明显比接电脑时小。部署时把两级都调到 0 dB（只是取消衰减，不额外放大）并保存，重启后保持：
+
+```bash
+sudo cp /var/lib/alsa/asound.state /var/lib/alsa/asound.state.bak   # 备份原设置
+amixer -c 0 sset DAC 191      # 0 dB（范围 0–191）
+amixer -c 0 sset HPL 191      # 0 dB；当前路由下 HPL 同时控制左右声道
+sudo alsactl store 0          # 保存，开机自动恢复
+amixer -c 0 sget DAC; amixer -c 0 sget HPL   # 确认均为 [0.00dB]
+```
+
+系统音量调好后，日常大小用程序里的音量按钮调；若整体太响，可把 `DAC` 往回调（每 2 格约 1 dB）。
+
 详细步骤（USB 音箱验证、触摸坐标校准、屏幕旋转、常见问题）见 [docs/部署说明.md](docs/部署说明.md)。
 
 ## 配置与内容替换
@@ -148,7 +179,7 @@ sudo sh uninstall-kiosk.sh                 # 恢复为普通桌面
 | `data/*.json` | 展览文字，放同名文件即可覆盖 |
 | `assets/...` | 图片 / 音频 / 字体，按 JSON 中的相对路径放置（图片请用 JPG/PNG） |
 
-音量调节只改程序内的播放音量（解说、AI 回答、自检测试音共用），不改系统 / USB 音箱的硬件音量；调节结果不保存，重启程序后恢复 `config/app.json` 中的 `audio.volume`（默认 `0.8`，即 80%）。若 100% 仍不够响，可在板子上用 `alsamixer` 调高 USB 音箱的硬件音量。首页的音量按钮在隐藏管理员热区左侧，不影响连点进入管理员页。
+音量调节只改程序内的播放音量（解说、AI 回答、自检测试音共用），不改系统 / USB 音箱的硬件音量；调节结果不保存，重启程序后恢复 `config/app.json` 中的 `audio.volume`（默认 `0.8`，即 80%）。若 100% 仍不够响，先检查系统混音器：板载声卡见上文“板载声卡音量（ES8326）”，USB 音箱可用 `alsamixer` 调高硬件音量。首页的音量按钮在隐藏管理员热区左侧，不影响连点进入管理员页。
 
 界面配色在 `ui/theme.py` 中定义（“星河”中国红，只有这一套）。整屏背景按窗口尺寸绘制一次并缓存，首页卡片配图与压暗渐变也按尺寸合成一次，运行时只贴图，不做动画、模糊或实时混合。年份、编号用内置的 Barlow Condensed 窄体字（`assets/fonts/`，SIL OFL），中文仍用系统的 Noto Sans CJK。首页底部语录取自 `data/home.json` 的 `quotes`，每 15 秒换一条，可按展馆审核意见增删。
 
@@ -158,5 +189,6 @@ AI 对讲默认使用阿里云智能语音交互（ASR + TTS）与 OpenAI 兼容
 
 - 已在 RDK X5（HDMI 1920×1080 显示器）上实测：开机约 27 秒进入首页，各页面、AI 对讲真实链路、开机自启、管理员入口均正常。
 - 已接入 1024×600 HDMI 触摸屏（ILI 多点触摸控制器，USB HID）：免驱识别，按原生分辨率 1:1 显示，点按与页面切换正常。触摸 USB 线须接屏幕上的数据（Touch）口；换屏后重启程序或板子即可按新分辨率适配。
+- 2026-12-01 在 RDK X5 + 1024×600 触摸屏上实测音量调节版本：每页右上角音量面板、讲解播放正常（管理页音量条未在板子上测）；板载声卡 DAC / HPL 已从 −20 dB 调到 0 dB。
 - 展览文字为初稿（待审核）；时间线、展品、人物共 34 段语音解说已用 `tools/gen_narration.py` 离线合成，存放在板子的 `/opt/rdk-exhibit/assets/audio/`（不入库），详见 [docs/展览文字说明.md](docs/展览文字说明.md)。
 - 待办：USB 音箱的麦克风录音与播放待用 `--hwcheck` 完整验证；触摸四角精度待现场测试；百度百科临时图替换、专业配音与合规地图待展馆提供。
