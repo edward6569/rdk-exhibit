@@ -147,19 +147,29 @@ sudo sh uninstall-kiosk.sh                 # 恢复为普通桌面
 | 历史时刻猜猜猜 | 从时间线的 5 个关键年份（1960、1964、1966、1967、1970）中随机选一个。用 −5 / −1 / +1 / +5 大按钮调年份后提交，提示“早了 / 晚了”并缩小范围，猜中后显示当年的事件。不用键盘和输入框。 |
 | 拼大国重器 | 东方红一号卫星图片切成 3×3 共 9 块并打乱。点一块选中，再点另一块交换位置；复原后播放成功音效并显示名称与年份。 |
 
+![开启后的首页](docs/images/game-home.png)
+![趣味互动](docs/images/game-hub.png)
 ![科学家猜猜乐](docs/images/game-memory.png)
 ![历史时刻猜猜猜](docs/images/game-year.png)
 ![拼大国重器](docs/images/game-puzzle.png)
 
-（以上为开发机离屏渲染截图，尚未在板子上实机截图。）
+（以上为 2026-12-01 在 RDK X5 + 1024×600 触摸屏上的实机截图。）
 
-**开启 / 关闭**：在板子的 `/opt/rdk-exhibit/config/app.json` 里加上（或改为 `false` 关闭），然后 `sudo systemctl restart rdk-exhibit`，无需重新打包：
+**开启 / 关闭**：游戏代码只在 `games` 分支的构建里，板子上要先装这个分支打包出的 `rdk-exhibit`（它已包含 main 的全部功能，升级步骤同上文“部署到 RDK X5”）。然后在板子的 `/opt/rdk-exhibit/config/app.json` 顶层加上 `"games"` 一项（改为 `false` 即关闭），重启服务即可，无需重新打包：
 
 ```json
-"games": { "enabled": true }
+{
+  "kiosk": { "admin_password_sha256": "…原有内容保持不变…" },
+  "games": { "enabled": true }
+}
 ```
 
-开启后首页右栏分成上下两块：上面是 AI 对讲，下面是“趣味互动”入口。
+```bash
+sudoedit /opt/rdk-exhibit/config/app.json   # 注意保留原有的 kiosk 等配置，JSON 逗号别漏
+sudo systemctl restart rdk-exhibit
+```
+
+开启后首页右栏分成上下两块：上面是 AI 对讲，下面是“趣味互动”入口。关闭后入口消失，和正式版完全一致。
 
 **内容**：游戏文字在 `data/games.json`，同样可以放到外部目录覆盖。
 
@@ -194,5 +204,5 @@ AI 对讲默认使用阿里云智能语音交互（ASR + TTS）与 OpenAI 兼容
 - 已在 RDK X5（HDMI 1920×1080 显示器）上实测：开机约 27 秒进入首页，各页面、AI 对讲真实链路、开机自启、管理员入口均正常。
 - 已接入 1024×600 HDMI 触摸屏（ILI 多点触摸控制器，USB HID）：免驱识别，按原生分辨率 1:1 显示，点按与页面切换正常。触摸 USB 线须接屏幕上的数据（Touch）口；换屏后重启程序或板子即可按新分辨率适配。
 - 展览文字为初稿（待审核）；时间线、展品、人物共 34 段语音解说已用 `tools/gen_narration.py` 离线合成，存放在板子的 `/opt/rdk-exhibit/assets/audio/`（不入库），详见 [docs/展览文字说明.md](docs/展览文字说明.md)。
-- 三个小游戏已完成开发（试验功能，默认关闭），尚未在板子上实测；成就标签文字待审核。
+- 三个小游戏（试验功能，默认关闭）已于 2026-12-01 在板子上开启实测：首页入口、趣味互动页、翻牌、拼图交换、猜年份提交与“早了 / 晚了”提示均正常；完整通关和提示音尚待现场确认。成就标签文字待审核。
 - 待办：USB 音箱的麦克风录音与播放待用 `--hwcheck` 完整验证；触摸四角精度待现场测试；百度百科临时图替换、专业配音与合规地图待展馆提供。
