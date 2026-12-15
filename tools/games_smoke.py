@@ -40,8 +40,10 @@ def main(out_dir: str) -> int:
     load_fonts(app)
     from ui.app_window import AppWindow
 
-    # ---- 开关关闭（默认）：首页无入口，也进不去 ----
-    check(cfg["games"]["enabled"] is False, "games.enabled 默认关闭")
+    check(cfg["games"]["enabled"] is True, "games.enabled 默认开启")
+
+    # ---- 开关关闭：首页无入口，也进不去 ----
+    cfg["games"]["enabled"] = False
     win = AppWindow(cfg)
     win.setFixedSize(1024, 600)
     win.show()
