@@ -9,6 +9,7 @@
     {"id": "history", "title": "历史回顾", "subtitle": "铭记历史 珍爱和平", "code": "04 / HISTORY", "image": "images/timeline/hbomb.jpg"}
   ],
   "ai": {"title": "AI 对讲", "subtitle": "问一问，两弹一星的故事", "code": "05 / AI TALK", "image": ""},
+  "games": {"title": "趣味互动", "subtitle": "翻牌、猜年份、拼图", "code": "06 / GAMES", "image": "images/timeline/df1.jpg"},
   "quotes": [
     {"text": "热爱祖国、无私奉献，自力更生、艰苦奋斗，大力协同、勇于登攀", "author": "“两弹一星”精神"},
     {"text": "我的事业在中国，我的成就在中国，我的归宿在中国。", "author": "钱学森"},

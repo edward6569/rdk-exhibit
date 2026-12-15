@@ -23,7 +23,7 @@ done
 # 页面在 ui/app_window.py 中通过 importlib 按名称动态加载，静态分析看不到，必须显式收集。
 # --collect-submodules 会在子进程里 import 项目包，因此必须在源码目录下运行（否则容器里 cwd=/ 时会静默收集不到）。
 cd "$SRC"
-PAGES="ui.home_page ui.timeline_page ui.exhibits_page ui.people_page ui.history_page ui.ai_page"
+PAGES="ui.home_page ui.timeline_page ui.exhibits_page ui.people_page ui.history_page ui.ai_page ui.games.hub_page ui.games.memory_page ui.games.year_page ui.games.puzzle_page"
 HIDDEN=""
 for m in $PAGES modules.ai.providers modules.ai.pipeline; do HIDDEN="$HIDDEN --hidden-import $m"; done
 REQUIRED_MODULES="$PAGES modules.ai.providers modules.ai.pipeline modules.ai.selftest requests urllib3"

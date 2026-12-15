@@ -29,12 +29,14 @@ DEFAULT = {
         {"id": "history", "title": "历史回顾", "subtitle": "", "code": "04 / HISTORY"},
     ],
     "ai": {"title": "AI 对讲", "subtitle": "问一问，两弹一星的故事", "code": "05 / AI TALK"},
+    "games": {"title": "趣味互动", "subtitle": "三个小游戏", "code": "06 / GAMES"},
     "quotes": [],
 }
 
 
 # 外部 data/home.json 是旧版（没有 code 字段）时按 id 补上编号
-DEFAULT_CODES = {e["id"]: e["code"] for e in DEFAULT["entries"]} | {"ai": DEFAULT["ai"]["code"]}
+DEFAULT_CODES = {e["id"]: e["code"] for e in DEFAULT["entries"]} | {"ai": DEFAULT["ai"]["code"],
+                                                                    "games": DEFAULT["games"]["code"]}
 
 
 class AiCard(PressableCard):
@@ -139,8 +141,20 @@ class HomePage(Page):
         self.ai_card = AiCard(_s(ai.get("title"), "AI 对讲"), self._ai_sub, services.content.asset(ai.get("image")),
                               QSize(280, 416), title_px=theme.FONT_TITLE + 6, code=_s(ai.get("code")) or DEFAULT_CODES["ai"])
         self.ai_card.clicked.connect(lambda: self.s.nav("ai"))
-        grid.addWidget(self.ai_card, 0, 2, 2, 1)
         self.cards["ai"] = self.ai_card
+        games = data.get("games") if isinstance(data.get("games"), dict) else DEFAULT["games"]
+        if services.cfg.get("games", {}).get("enabled", False):
+            # 小游戏开启：右栏上下分成 AI 对讲 + 趣味互动两块
+            self.ai_card.setMinimumSize(QSize(280, 200))
+            grid.addWidget(self.ai_card, 0, 2)
+            gc = PressableCard(_s(games.get("title"), "趣味互动"), _s(games.get("subtitle")),
+                               services.content.asset(games.get("image")), QSize(280, 200),
+                               code=_s(games.get("code")) or DEFAULT_CODES["games"])
+            gc.clicked.connect(lambda: self.s.nav("games"))
+            grid.addWidget(gc, 1, 2)
+            self.cards["games"] = gc
+        else:
+            grid.addWidget(self.ai_card, 0, 2, 2, 1)
         grid.setColumnStretch(0, 33)
         grid.setColumnStretch(1, 33)
         grid.setColumnStretch(2, 30)
