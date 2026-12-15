@@ -1,1 +1,1 @@
-"""小游戏（试验功能）。只有 config games.enabled 为 true 时首页才显示入口；关闭时这些模块不会被加载。"""
+"""小游戏（默认开启）。config games.enabled 为 false 时首页不显示入口，这些模块也不会被加载。"""

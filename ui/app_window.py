@@ -32,7 +32,7 @@ PAGES = {
     "people": ("ui.people_page", "PeoplePage"),
     "history": ("ui.history_page", "HistoryPage"),
     "ai": ("ui.ai_page", "AiPage"),
-    # 小游戏（试验功能，config games.enabled 关闭时首页不显示入口，也不允许进入）
+    # 小游戏（默认开启；config games.enabled 为 false 时首页不显示入口，也不允许进入）
     "games": ("ui.games.hub_page", "GamesHubPage"),
     "game_memory": ("ui.games.memory_page", "MemoryGamePage"),
     "game_year": ("ui.games.year_page", "YearGamePage"),
@@ -129,7 +129,7 @@ class AppWindow(QWidget):
         return page
 
     def go(self, name: str, **kwargs):
-        if name in GAME_PAGES and not self.s.cfg.get("games", {}).get("enabled", False):
+        if name in GAME_PAGES and not self.s.cfg.get("games", {}).get("enabled", True):
             log.warning("小游戏未开启（games.enabled=false），忽略进入 %s", name)
             return
         old = self.pages.get(self.current)

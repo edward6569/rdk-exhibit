@@ -143,7 +143,7 @@ class HomePage(Page):
         self.ai_card.clicked.connect(lambda: self.s.nav("ai"))
         self.cards["ai"] = self.ai_card
         games = data.get("games") if isinstance(data.get("games"), dict) else DEFAULT["games"]
-        if services.cfg.get("games", {}).get("enabled", False):
+        if services.cfg.get("games", {}).get("enabled", True):
             # 小游戏开启：右栏上下分成 AI 对讲 + 趣味互动两块
             self.ai_card.setMinimumSize(QSize(280, 200))
             grid.addWidget(self.ai_card, 0, 2)
