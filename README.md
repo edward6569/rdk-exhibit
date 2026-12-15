@@ -10,6 +10,7 @@
 | 人物 | 23 位“两弹一星”功勋奖章获得者（7 位追授） |
 | 历史回顾 | 1945 年历史背景与“两弹一星”成就对照；克制的示意动画（≤150 粒子、约 4 秒） |
 | AI 对讲 | 按住说话 → 语音识别 → 大模型（儿童科普约束）→ 语音合成播放；每次最多 5 轮 / 3 分钟 |
+| 趣味互动 | 三个“两弹一星”主题小游戏：科学家猜猜乐、历史时刻猜猜猜、拼大国重器（默认关闭，可在 `app.json` 开启） |
 | 音量调节 | 每页右上角的喇叭按钮：− / + 每档 10%、静音，调整时播放提示音试听；管理员页顶部也可调 |
 | 管理员页 | 首页右上角连点 5 次 + 数字密码：硬件自检、音量、退出程序 |
 
@@ -67,7 +68,7 @@ assets/              图片（来源见 docs/图片来源.md）、音频、字�
 config/              配置模板：ai.example.json、app.example.json、sensitive_words.txt
 packaging/           Dockerfile、一键打包脚本、systemd 服务与安装脚本
 tools/               开发用测试脚本（不打包）
-docs/                部署说明、AI 配置说明
+docs/                部署说明、AI 配置说明、展览文字说明、图片来源
 ```
 
 ## 开发与调试
@@ -87,7 +88,7 @@ python3 -m venv ~/exhibit-venv
 | 参数 | 作用 |
 |---|---|
 | `--windowed` | 窗口模式（开发用），不全屏、不隐藏光标 |
-| `--page NAME` | 启动后直接进入某页：`timeline` `exhibits` `people` `history` `ai` |
+| `--page NAME` | 启动后直接进入某页：`timeline` `exhibits` `people` `history` `ai`（开启小游戏后可用 `games` `game_memory` `game_year` `game_puzzle`） |
 | `--mock-ai` | AI 对讲使用模拟供应商，不联网 |
 | `--hwcheck` | 硬件自检页：测试音、录音回放、触摸四角测试 |
 | `--report` | 在终端打印屏幕 / 触摸 / 音频设备报告（可通过 SSH 运行） |
@@ -99,6 +100,7 @@ python3 -m venv ~/exhibit-venv
 
 ```bash
 QT_QPA_PLATFORM=offscreen python tools/ui_smoke.py /tmp/shots   # 逐页截图 + 布局/动画/生命周期检查
+QT_QPA_PLATFORM=offscreen python tools/games_smoke.py /tmp/game_shots  # 小游戏开关与通关流程截图检查
 python tools/ai_smoke.py --online                                # AI 模拟流程 + 真实接口错误处理
 EXHIBIT_HOME=/opt/rdk-exhibit python tools/ai_live_test.py       # 用真实密钥跑完整链路
 # 离线生成语音解说，用法见 docs/展览文字说明.md
@@ -178,13 +180,23 @@ amixer -c 0 sget DAC; amixer -c 0 sget HPL   # 确认均为 [0.00dB]
 | 历史时刻猜猜猜 | 从时间线的 5 个关键年份（1960、1964、1966、1967、1970）中随机选一个。用 −5 / −1 / +1 / +5 大按钮调年份后提交，提示“早了 / 晚了”并缩小范围，猜中后显示当年的事件。不用键盘和输入框。 |
 | 拼大国重器 | 东方红一号卫星图片切成 3×3 共 9 块并打乱。点一块选中，再点另一块交换位置；复原后播放成功音效并显示名称与年份。 |
 
-![开启后的首页](docs/images/game-home.png)
-![趣味互动](docs/images/game-hub.png)
-![科学家猜猜乐](docs/images/game-memory.png)
-![历史时刻猜猜猜](docs/images/game-year.png)
-![拼大国重器](docs/images/game-puzzle.png)
+<p align="center">
+  <img src="docs/images/game-home.png" width="820" alt="开启趣味互动后的首页">
+  <br><sub>首页：开启趣味互动入口（右下角 06 / GAMES）</sub>
+</p>
 
-（以上为 2026-12-01 在 RDK X5 + 1024×600 触摸屏上的实机截图。）
+<table>
+  <tr>
+    <td align="center"><img src="docs/images/game-hub.png" width="400" alt="趣味互动选择页"><br><sub>趣味互动：三个小游戏入口</sub></td>
+    <td align="center"><img src="docs/images/game-memory.png" width="400" alt="科学家猜猜乐"><br><sub>科学家猜猜乐：翻牌配对</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/game-year.png" width="400" alt="历史时刻猜猜猜"><br><sub>历史时刻猜猜猜：年份步进与提示</sub></td>
+    <td align="center"><img src="docs/images/game-puzzle.png" width="400" alt="拼大国重器"><br><sub>拼大国重器：3×3 点击交换拼图</sub></td>
+  </tr>
+</table>
+
+（以上为当前“星河”中国红主题下在 RDK X5 上运行 `tools/games_smoke.py` 生成的 1024×600 界面截图。）
 
 **开启 / 关闭**：游戏代码已合入主分支，默认关闭。在板子的 `/opt/rdk-exhibit/config/app.json` 顶层加上 `"games"` 一项（改为 `false` 即关闭），重启服务即可，无需重新打包：
 
