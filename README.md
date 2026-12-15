@@ -16,11 +16,11 @@
 
 所有展览文字来自 `data/*.json`，图片音频来自 `assets/`，均可在板子上通过外部目录替换，无需重新打包。
 
-> 当前展览文字为**初稿**：依据百度百科等公开资料用自己的话改写，正式展出前需由展馆审核，详见 [docs/展览文字说明.md](docs/展览文字说明.md)。图片部分来自 Wikimedia Commons（有授权），部分为百度百科的临时占位图（未授权，正式展出前须替换），4 件馆藏展品为项目方提供的实拍照片，详见 [docs/图片来源.md](docs/图片来源.md)。历史回顾页的地图为中性示意面板，需替换为经审核的合规底图。
+> 当前展览文字为**初稿**：依据百度百科等公开资料用自己的话改写，正式展出前需由展馆审核，详见 [docs/展览文字说明.md](docs/展览文字说明.md)。人物与时间线图片大多来自 Wikimedia Commons（有授权），仅于敏、陈能宽、周光召 3 张人物照仍为百度百科临时图（未授权，正式展出前须替换），4 件馆藏展品为项目方提供的实拍照片，详见 [docs/图片来源.md](docs/图片来源.md)。历史回顾页的地图为中性示意面板，需替换为经审核的合规底图。
 
 ## 截图
 
-以下截图由界面测试 `tools/ui_smoke.py` 在 1024×600 下生成，配色为“星河”中国红主题：深红径向渐变底、星点与轨道线、半透明卡片、金色细线与英文编号。
+以下截图在 RDK X5 上由界面测试 `tools/ui_smoke.py` 与 `main.py --screenshot` 以 1024×600 生成，配色为“星河”中国红主题：深红径向渐变底、星点与轨道线、半透明卡片、金色细线与英文编号。
 
 <p align="center">
   <img src="docs/images/home-hdmi.png" width="820" alt="首页：开机直接进入，四个展览入口 + AI 对讲">
@@ -47,6 +47,10 @@
   <tr>
     <td align="center"><img src="docs/images/ai-talk.png" width="400" alt="AI 对讲正在说"><br><sub>AI 对讲：正在说（模拟模式）</sub></td>
     <td align="center"><img src="docs/images/hwcheck.png" width="400" alt="硬件自检页"><br><sub>硬件自检：设备报告、录放音、触摸四角测试</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/volume-panel.png" width="400" alt="音量面板"><br><sub>音量面板：右上角喇叭按钮展开</sub></td>
+    <td align="center"><img src="docs/images/admin-volume.png" width="400" alt="管理员页音量条"><br><sub>管理员页：顶部音量条</sub></td>
   </tr>
 </table>
 
@@ -95,6 +99,7 @@ python3 -m venv ~/exhibit-venv
 | `--audio-test` | 命令行播放测试音并录音 3 秒 |
 | `--ai-test` | AI 对讲链路自检：用真实接口跑一轮（不需要麦克风） |
 | `--screenshot FILE` | 启动几秒后截图并退出（远程查看界面用） |
+| `--screenshot-delay SEC` | 配合 `--screenshot`，截图前等待的秒数（默认 3） |
 
 测试脚本（在项目根目录、板子上运行）：
 
@@ -106,6 +111,16 @@ EXHIBIT_HOME=/opt/rdk-exhibit python tools/ai_live_test.py       # 用真实密�
 # 离线生成语音解说，用法见 docs/展览文字说明.md
 sudo cat /opt/rdk-exhibit/config/ai.json | python tools/gen_narration.py --config - --data /opt/rdk-exhibit/data --out /tmp/narr
 ```
+
+## 开发须知
+
+- **页面注册**：页面在 `ui/app_window.py` 的 `PAGES` 表里按名称懒加载（`ui/<name>_page.py` 中的类）。某页模块缺失或出错时只显示“暂未开放”，不影响其它页面。新增页面：写一个继承 `ui/widgets.py` 中 `Page` 的类，加进 `PAGES`，再在首页加入口。
+- **小游戏隔离**：游戏页名单在 `GAME_PAGES`；`games.enabled` 为 `false` 时首页不显示入口，`--page` 和代码跳转也进不去。改动游戏时请保证关闭状态下界面与正式版完全一致。
+- **配置合并**：`modules/appconfig.py` 以内置默认值为底，逐项合并外部 `config/app.json`；类型与默认值不符的项沿用默认值并记错误日志。新增配置项请先在默认值里声明，才有类型检查和兜底。
+- **资源路径**：一律通过 `modules/paths.py` 查找，外部目录 `EXHIBIT_HOME`（默认 `/opt/rdk-exhibit/`）优先于打包内置，不要写死路径。
+- **主题与性能**：颜色、字体、样式只在 `ui/theme.py` 定义。RDK X5 只有 CPU 绘制，背景与卡片按尺寸合成一次后缓存，避免实时模糊、透明叠加动画和大量粒子。
+- **提交前**：在板子上跑 `tools/ui_smoke.py` 和 `tools/games_smoke.py`；改了 AI 模块再跑 `tools/ai_smoke.py`。界面有变化时顺手更新 `docs/images/` 里的截图。
+- **密钥**：`config/ai.json` 只放在板子上，不提交、不打包；仓库只保留 `ai.example.json`。
 
 ## 打包（x86_64 PC → aarch64 单文件）
 
@@ -247,6 +262,7 @@ AI 对讲默认使用阿里云智能语音交互（ASR + TTS）与 OpenAI 兼容
 - 已在 RDK X5（HDMI 1920×1080 显示器）上实测：开机约 27 秒进入首页，各页面、AI 对讲真实链路、开机自启、管理员入口均正常。
 - 已接入 1024×600 HDMI 触摸屏（ILI 多点触摸控制器，USB HID）：免驱识别，按原生分辨率 1:1 显示，点按与页面切换正常。触摸 USB 线须接屏幕上的数据（Touch）口；换屏后重启程序或板子即可按新分辨率适配。
 - 2026-12-01 在 RDK X5 + 1024×600 触摸屏上实测音量调节版本：每页右上角音量面板、讲解播放正常（管理页音量条未在板子上测）；板载声卡 DAC / HPL 已从 −20 dB 调到 0 dB。
+- 2026-12-15 在板子上按当前主程序重新截取 README 全部界面截图。
 - 展览文字为初稿（待审核）；时间线、展品、人物共 34 段语音解说已用 `tools/gen_narration.py` 离线合成，已收录在 `assets/audio/`（板端亦可通过 `/opt/rdk-exhibit/assets/audio/` 覆盖），详见 [docs/展览文字说明.md](docs/展览文字说明.md)。
 - 三个小游戏（试验功能，默认关闭）已于 2026-12-01 在板子上开启实测：首页入口、趣味互动页、翻牌、拼图交换、猜年份提交与“早了 / 晚了”提示均正常；完整通关和提示音尚待现场确认。成就标签文字待审核。
-- 待办：USB 音箱的麦克风录音与播放待用 `--hwcheck` 完整验证；触摸四角精度待现场测试；百度百科临时图替换、专业配音与合规地图待展馆提供。
+- 待办：USB 音箱的麦克风录音与播放待用 `--hwcheck` 完整验证；触摸四角精度待现场测试；于敏、陈能宽、周光召 3 张百度百科临时图的替换、专业配音与合规地图待展馆提供。
